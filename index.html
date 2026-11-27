@@ -267,6 +267,74 @@
     #insight-results th,#insight-results td { padding:9px 10px; text-align:left; border-bottom:1px solid var(--separator); white-space:nowrap; }
     #insight-results th { font-size:.7rem; text-transform:uppercase; letter-spacing:.4px; color:var(--text-sec); }
 
+
+
+    /* TV / large-screen responsive layout (1080p, 4K and ultrawide) */
+    html, body { width:100%; min-width:0; }
+    .container { width:min(100%, 1920px); }
+    .region-panel, .region-chart-grid, .region-chart-grid .card,
+    .region-left-charts, .chart-box { min-width:0; }
+    .chart-box canvas { width:100% !important; }
+    @media screen and (min-width: 1400px) and (orientation: landscape) {
+      .container { max-width: min(98vw, 2400px); padding-left: clamp(18px, 1.5vw, 36px); padding-right: clamp(18px, 1.5vw, 36px); }
+      .header { padding: clamp(12px, 1vw, 22px) clamp(22px, 2vw, 44px); }
+      .header h1 { font-size: clamp(1.2rem, 1.15vw, 1.8rem); }
+      .region-insights-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.1vw, 26px); }
+      .region-panel { padding: clamp(16px, 1.1vw, 28px); min-height:0; }
+      .region-heading h2 { font-size: clamp(1.18rem, 1.05vw, 1.7rem); }
+      .region-kpis { grid-template-columns: repeat(auto-fit, minmax(clamp(92px, 6vw, 150px), 1fr)); gap: clamp(8px, .55vw, 14px); }
+      .region-kpi { padding: clamp(10px, .7vw, 18px); }
+      .region-kpi small { font-size: clamp(.63rem, .52vw, .85rem); }
+      .region-kpi strong { font-size: clamp(1.08rem, .95vw, 1.55rem); }
+      .region-chart-grid { grid-template-columns: minmax(0,1.22fr) minmax(0,.78fr); gap: clamp(10px, .75vw, 18px); }
+      .region-chart-grid .card { padding: clamp(11px, .75vw, 18px); }
+      .region-chart-grid .card-title { font-size: clamp(.8rem, .7vw, 1.1rem); }
+      .region-left-charts .chart-box { height: clamp(142px, 14vh, 250px); }
+      .region-sites-card .chart-box { height: clamp(466px, 45vh, 760px); }
+      #insight-results { font-size: clamp(.8rem, .7vw, 1.05rem); }
+      #insight-results th, #insight-results td { padding: clamp(9px, .6vw, 16px); }
+    }
+    /* 4K televisions: prevent the dashboard from appearing miniature */
+    @media screen and (min-width: 2500px) and (orientation: landscape) {
+      body { font-size: 19px; }
+      .container { max-width: 2500px; }
+      .region-insights-grid { gap: 28px; }
+      .region-panel { padding: 28px; }
+      .region-heading h2 { font-size: 1.8rem; }
+      .region-left-charts .chart-box { height: 250px; }
+      .region-sites-card .chart-box { height: 760px; }
+    }
+    /* Smaller TV browser viewports and landscape tablets */
+    @media screen and (min-width: 701px) and (max-width: 1399px) and (orientation: landscape) {
+      .container { width:100%; max-width:none; padding-left:16px; padding-right:16px; }
+      .region-insights-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+      .region-panel { padding:12px; min-height:0; }
+      .region-chart-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); }
+      .region-left-charts .chart-box { height:clamp(120px, 18vh, 180px); }
+      .region-sites-card .chart-box { height:clamp(390px, 56vh, 520px); }
+      .region-kpis { grid-template-columns:repeat(auto-fit,minmax(76px,1fr)); }
+    }
+    @media screen and (max-width: 700px) {
+      .container { width:100%; padding-left:10px; padding-right:10px; }
+      .header { padding:10px 12px; flex-wrap:wrap; gap:8px; }
+      .header h1 { font-size:1rem; }
+      .view-tabs { max-width:100%; overflow-x:auto; }
+      .v-tab { padding:8px 14px; white-space:nowrap; }
+      .region-panel { padding:12px; }
+      .region-heading h2 { font-size:1rem; }
+      .region-kpis { grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); }
+      .region-chart-grid { grid-template-columns:minmax(0,1fr); }
+      .region-left-charts .chart-box { height:190px; }
+      .region-sites-card .chart-box { height:340px; }
+    }
+    @media (max-height: 650px) and (min-width: 701px) {
+      .header { padding-top:7px; padding-bottom:7px; margin-bottom:8px; }
+      .toolbar { padding:10px; margin-bottom:10px; }
+      .region-panel { min-height:0; }
+      .region-left-charts .chart-box { height:clamp(105px, 17vh, 145px); }
+      .region-sites-card .chart-box { height:clamp(330px, 52vh, 420px); }
+    }
+
   </style>
 </head>
 <body>
