@@ -34,11 +34,14 @@
         radial-gradient(800px 600px at 90% 110%, rgba(0,122,255,0.05), transparent 60%);
       background-attachment: fixed;
     }
-    body.fullscreen-mode .toolbar,
-    body.fullscreen-mode .header-right #auth-area,
-    body.fullscreen-mode .header-right #refresh-btn,
-    body.fullscreen-mode .header-right #theme-btn { display: none !important; }
+    body.fullscreen-mode .header { display:none !important; }
+    body.fullscreen-mode .toolbar { display:none !important; }
     body.fullscreen-mode { cursor: default; }
+    body.fullscreen-mode .container { width:100%; max-width:none; padding-left:clamp(10px,1vw,28px); padding-right:clamp(10px,1vw,28px); }
+    .tv-exit-fullscreen { position:fixed; top:12px; right:14px; z-index:9999; opacity:0; pointer-events:none; transform:translateY(-8px); transition:opacity .2s,transform .2s; }
+    .tv-exit-fullscreen.visible { opacity:1; pointer-events:auto; transform:translateY(0); }
+    .ratio-picker { display:flex; align-items:center; gap:6px; font-size:.75rem; color:var(--text-sec); white-space:nowrap; }
+    .ratio-picker select { padding:7px 9px; border-radius:var(--r-sm); border:1px solid var(--separator); background:var(--surface-strong); color:var(--text-main); font:inherit; }
     .header {
       position: sticky; top: 0; z-index: 30; display: flex; justify-content: space-between;
       align-items: center; padding: 12px 24px; background: var(--surface-strong);
@@ -304,6 +307,23 @@
       .region-left-charts .chart-box { height: 250px; }
       .region-sites-card .chart-box { height: 760px; }
     }
+    /* Manual TV aspect-ratio presets. These tune dashboard density and chart proportions. */
+    body.ratio-21-9 .container { max-width:none; width:99vw; }
+    body.ratio-21-9 .region-insights-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,1.2vw,34px); }
+    body.ratio-21-9 .region-chart-grid { grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); }
+    body.ratio-21-9 .region-left-charts .chart-box { height:clamp(155px,17vh,300px); }
+    body.ratio-21-9 .region-sites-card .chart-box { height:clamp(500px,55vh,900px); }
+    body.ratio-16-9 .region-insights-grid, body.ratio-16-10 .region-insights-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.ratio-16-9 .region-left-charts .chart-box { height:clamp(135px,15vh,250px); }
+    body.ratio-16-9 .region-sites-card .chart-box { height:clamp(420px,47vh,760px); }
+    body.ratio-16-10 .region-left-charts .chart-box { height:clamp(145px,16vh,270px); }
+    body.ratio-16-10 .region-sites-card .chart-box { height:clamp(450px,50vh,800px); }
+    body.ratio-4-3 .region-insights-grid { grid-template-columns:1fr; }
+    body.ratio-4-3 .region-chart-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); }
+    body.ratio-4-3 .region-left-charts .chart-box { height:clamp(150px,20vh,240px); }
+    body.ratio-4-3 .region-sites-card .chart-box { height:clamp(430px,58vh,700px); }
+    @media (max-width: 900px) { body.ratio-21-9 .region-insights-grid, body.ratio-16-9 .region-insights-grid, body.ratio-16-10 .region-insights-grid { grid-template-columns:1fr; } }
+
     /* Smaller TV browser viewports and landscape tablets */
     @media screen and (min-width: 701px) and (max-width: 1399px) and (orientation: landscape) {
       .container { width:100%; max-width:none; padding-left:16px; padding-right:16px; }
@@ -334,6 +354,20 @@
       .region-left-charts .chart-box { height:clamp(105px, 17vh, 145px); }
       .region-sites-card .chart-box { height:clamp(330px, 52vh, 420px); }
     }
+    /* Keep manual aspect-ratio choices authoritative over generic TV media rules. */
+    body.ratio-21-9 .region-insights-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.ratio-21-9 .region-left-charts .chart-box { height:clamp(155px,17vh,300px); }
+    body.ratio-21-9 .region-sites-card .chart-box { height:clamp(500px,55vh,900px); }
+    body.ratio-16-9 .region-insights-grid, body.ratio-16-10 .region-insights-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.ratio-16-9 .region-left-charts .chart-box { height:clamp(135px,15vh,250px); }
+    body.ratio-16-9 .region-sites-card .chart-box { height:clamp(420px,47vh,760px); }
+    body.ratio-16-10 .region-left-charts .chart-box { height:clamp(145px,16vh,270px); }
+    body.ratio-16-10 .region-sites-card .chart-box { height:clamp(450px,50vh,800px); }
+    body.ratio-4-3 .region-insights-grid { grid-template-columns:1fr; }
+    body.ratio-4-3 .region-chart-grid { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); }
+    body.ratio-4-3 .region-left-charts .chart-box { height:clamp(150px,20vh,240px); }
+    body.ratio-4-3 .region-sites-card .chart-box { height:clamp(430px,58vh,700px); }
+    @media (max-width:900px) { body.ratio-21-9 .region-insights-grid, body.ratio-16-9 .region-insights-grid, body.ratio-16-10 .region-insights-grid { grid-template-columns:1fr; } }
 
   </style>
 </head>
@@ -347,12 +381,23 @@
   <div class="header-right">
     <span id="last-refresh" style="font-size:0.75rem; color:var(--text-sec); margin-right:8px;">—</span>
     <span id="auth-area"></span>
+    <label class="ratio-picker" for="tv-ratio-select">Screen
+      <select id="tv-ratio-select" aria-label="Dashboard aspect ratio">
+        <option value="auto">Auto fit</option>
+        <option value="16-9">16:9 TV</option>
+        <option value="16-10">16:10</option>
+        <option value="21-9">21:9 Ultra-wide</option>
+        <option value="4-3">4:3</option>
+      </select>
+    </label>
     <button class="btn btn-secondary" onclick="toggleFullscreen()" id="fullscreen-btn" title="Toggle fullscreen">⛶ Fullscreen</button>
     <button class="btn btn-secondary" onclick="toggleTheme()" id="theme-btn">🌙 Dark</button>
     <button class="btn btn-primary" onclick="openImportModal()">📥 Import Current Down List</button>
     <button class="btn btn-secondary" id="refresh-btn" onclick="refreshLocalDashboard()">↻ Refresh View</button>
   </div>
 </div>
+
+<button type="button" class="btn btn-secondary tv-exit-fullscreen" id="tv-exit-fullscreen" onclick="toggleFullscreen()">⛶ Exit Fullscreen</button>
 
 <div class="container">
   <div class="toolbar" id="global-toolbar">
@@ -557,17 +602,19 @@ function toggleFullscreen() {
   state.fullscreen = !state.fullscreen;
   document.body.classList.toggle('fullscreen-mode', state.fullscreen);
   const btn = document.getElementById('fullscreen-btn');
-  btn.textContent = state.fullscreen ? '⛶ Exit Fullscreen' : '⛶ Fullscreen';
-  
+  if (btn) btn.textContent = state.fullscreen ? '⛶ Exit Fullscreen' : '⛶ Fullscreen';
   if (state.fullscreen) {
     if (document.documentElement.requestFullscreen) {
-      document.documentElement.requestFullscreen().catch(e => {});
+      document.documentElement.requestFullscreen().then(() => showTvExitControl()).catch(() => showTvExitControl());
+    } else {
+      showTvExitControl();
     }
   } else {
-    if (document.fullscreenElement && document.exitFullscreen) {
-      document.exitFullscreen();
-    }
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    const control = document.getElementById('tv-exit-fullscreen');
+    if (control) control.classList.remove('visible');
   }
+  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
 }
 
 document.addEventListener('keydown', (e) => {
@@ -2123,11 +2170,67 @@ function openEditOutage(id){
  modal.classList.add('show');document.getElementById('edit-outage-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),d={ID:o.ID};fields.forEach(([label,key])=>d[label]=String(fd.get(key)||'').trim());if(!d['Down Time'])return showToast('Down Time is required','error');try{await apiPost({action:'edit',token:localStorage.getItem(NOC_TOKEN_KEY),data:d});closeModal('modal-edit-outage');await apiLoad();showToast('Outage updated and synchronized');}catch(err){showToast(err.message,'error');}};
 }
 async function restoreOutage(id){if(!canEditLocal())return showToast('Editor access required','error');const o=state.outages.find(x=>String(x.ID)===String(id));if(!o)return;if(!confirm(`Confirm site ${o.Site} has been restored? It will disappear from all dashboards.`))return;try{await apiPost({action:'resolve',token:localStorage.getItem(NOC_TOKEN_KEY),id});await apiLoad();showToast(`${o.Site} marked restored`);}catch(e){showToast(e.message,'error');}}
+/* =========================================================
+   TV SCREEN RATIO + CLEAN FULLSCREEN MODE
+   ========================================================= */
+function applyTvRatio(value) {
+  const modes = ['auto','16-9','16-10','21-9','4-3'];
+  const chosen = modes.includes(value) ? value : 'auto';
+  document.body.classList.remove('ratio-16-9','ratio-16-10','ratio-21-9','ratio-4-3');
+  let applied = chosen;
+  if (chosen === 'auto') {
+    const ratio = window.innerWidth / Math.max(window.innerHeight, 1);
+    applied = ratio >= 2.15 ? '21-9' : ratio >= 1.52 ? '16-9' : ratio >= 1.25 ? '4-3' : '16-10';
+  }
+  if (applied !== 'auto') document.body.classList.add('ratio-' + applied);
+  const picker = document.getElementById('tv-ratio-select');
+  if (picker && picker.value !== chosen) picker.value = chosen;
+  try { localStorage.setItem('noc_tv_ratio', chosen); } catch(e) {}
+  requestAnimationFrame(() => {
+    window.dispatchEvent(new Event('resize'));
+    if (window.Chart) Object.values(Chart.instances || {}).forEach(chart => chart.resize());
+  });
+}
+
+let tvExitTimer = null;
+function showTvExitControl() {
+  if (!state.fullscreen) return;
+  const control = document.getElementById('tv-exit-fullscreen');
+  if (!control) return;
+  control.classList.add('visible');
+  clearTimeout(tvExitTimer);
+  tvExitTimer = setTimeout(() => control.classList.remove('visible'), 3200);
+}
+
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && state.fullscreen) {
+    state.fullscreen = false;
+    document.body.classList.remove('fullscreen-mode');
+    const btn = document.getElementById('fullscreen-btn');
+    if (btn) btn.textContent = '⛶ Fullscreen';
+    const control = document.getElementById('tv-exit-fullscreen');
+    if (control) control.classList.remove('visible');
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  }
+});
+['pointermove','mousemove','touchstart'].forEach(evt => document.addEventListener(evt, showTvExitControl, {passive:true}));
+window.addEventListener('resize', () => {
+  const picker = document.getElementById('tv-ratio-select');
+  if (picker && picker.value === 'auto') applyTvRatio('auto');
+});
+
 function initCloudMode(){
  const theme=localStorage.getItem('noc_theme')||'dark';document.documentElement.setAttribute('data-theme',theme);updateThemeButton(theme);
  renderAuth();const token=localStorage.getItem(NOC_TOKEN_KEY);
  if(token){apiLoad().catch(e=>showToast(e.message,'error'));}else{state.outages=[];applyFilters();document.getElementById('last-refresh').textContent='Please sign in to load live data';}
  if(nocRefreshTimer)clearInterval(nocRefreshTimer);nocRefreshTimer=setInterval(()=>{if(localStorage.getItem(NOC_TOKEN_KEY))apiLoad().catch(()=>{});},45000);
+}
+const ratioPicker = document.getElementById('tv-ratio-select');
+if (ratioPicker) {
+  const savedRatio = (() => { try { return localStorage.getItem('noc_tv_ratio') || 'auto'; } catch(e) { return 'auto'; } })();
+  ratioPicker.value = savedRatio;
+  ratioPicker.addEventListener('change', () => applyTvRatio(ratioPicker.value));
+  applyTvRatio(savedRatio);
 }
 initCloudMode();
 
