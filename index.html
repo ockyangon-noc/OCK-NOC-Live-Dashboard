@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOC Live Outages</title>
+  <title>NOC Live Outage Dashboard · Google Sheets</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23ff3b30'/%3E%3Ctext x='50' y='68' font-size='50' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EN%3C/text%3E%3C/svg%3E">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -98,9 +98,9 @@
     body.fullscreen-mode .table th { font-size: 0.9rem; padding: 12px 16px; }
     body.fullscreen-mode .table td { font-size: 1rem; padding: 12px 16px; }
 
-    /* ✅ LIVE BOARD SCROLL — Show 7 rows max */
+    /* ✅ LIVE BOARD SCROLL — Show 10 rows max */
     #view-live .table-wrap {
-      max-height: calc(7 * 62px + 45px); 
+      max-height: calc(10 * 62px + 54px); 
       overflow-y: auto;
       overflow-x: auto;
     }
@@ -207,30 +207,90 @@
       .header { flex-direction: column; gap: 12px; align-items: flex-start; }
       .header-right { width: 100%; justify-content: space-between; }
       .toolbar { flex-direction: column; align-items: stretch; }
+      #kpi-area { position: static; }
     }
+
+    /* Premium regional insight workspace */
+    .insights-page-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 16px; padding:4px 2px; }
+    .insights-eyebrow { color:var(--ios-blue); font-size:.66rem; font-weight:800; letter-spacing:1.5px; margin-bottom:5px; }
+    .insights-page-heading h2 { font-size:1.42rem; letter-spacing:-.45px; font-weight:760; }
+    .insights-page-heading p { color:var(--text-sec); font-size:.84rem; margin-top:4px; }
+    .insights-live-indicator { display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; border:1px solid rgba(52,199,89,.24); background:rgba(52,199,89,.08); color:var(--ios-green); font-size:.68rem; font-weight:800; letter-spacing:.8px; white-space:nowrap; }
+    .insights-live-indicator span { width:7px; height:7px; border-radius:50%; background:var(--ios-green); box-shadow:0 0 0 4px rgba(52,199,89,.13); }
+    .region-insights-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:stretch; }
+    .region-panel { min-width:0; padding:17px; margin:0; border-radius:22px; background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(246,248,252,.78)); border:1px solid rgba(130,145,165,.22); box-shadow:0 12px 34px rgba(31,45,61,.075),inset 0 1px 0 rgba(255,255,255,.9); color:#202631; backdrop-filter:blur(18px); }
+    [data-theme="dark"] .region-panel { background:linear-gradient(145deg,rgba(38,43,54,.96),rgba(25,29,38,.94)); border-color:rgba(255,255,255,.09); color:#f5f7fb; box-shadow:0 14px 38px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.06); }
+    .region-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:1px 1px 13px; border-bottom:1px solid rgba(125,140,160,.2); margin-bottom:12px; }
+    .region-heading h2 { font-size:1.18rem; font-weight:780; letter-spacing:-.25px; }
+    .region-heading .badge { background:rgba(0,122,255,.09); color:#0875df; border:1px solid rgba(0,122,255,.15); padding:6px 11px; font-size:.72rem; }
+    [data-theme="dark"] .region-heading .badge { background:rgba(10,132,255,.16); color:#75baff; border-color:rgba(10,132,255,.22); }
+    .region-kpis { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 13px; min-height:46px; }
+    .region-kpi { padding:8px 12px; border-radius:12px; background:rgba(255,255,255,.78); border:1px solid rgba(130,145,165,.2); min-width:78px; flex:0 1 auto; box-shadow:0 2px 7px rgba(31,45,61,.035); }
+    [data-theme="dark"] .region-kpi { background:rgba(255,255,255,.055); border-color:rgba(255,255,255,.09); }
+    .region-kpi small { color:#718096; text-transform:uppercase; font-size:.63rem; letter-spacing:.55px; font-weight:800; display:block; }
+    [data-theme="dark"] .region-kpi small { color:#aeb9c9; }
+    .region-kpi strong { display:block; color:#202631; font-size:1.02rem; font-weight:760; margin-top:3px; }
+    [data-theme="dark"] .region-kpi strong { color:#f5f7fb; }
+    .region-chart-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:stretch; }
+    .region-left-charts { display:flex; flex-direction:column; gap:12px; min-width:0; }
+    .region-chart-grid .card { padding:12px 12px 10px; margin:0; min-width:0; border-radius:16px; background:rgba(255,255,255,.83); border:1px solid rgba(130,145,165,.19); box-shadow:0 4px 15px rgba(31,45,61,.045); }
+    [data-theme="dark"] .region-chart-grid .card { background:rgba(255,255,255,.045); border-color:rgba(255,255,255,.075); box-shadow:0 4px 15px rgba(0,0,0,.12); }
+    .region-chart-grid .card-title { font-size:.79rem; font-weight:750; letter-spacing:-.1px; margin-bottom:8px; color:#354052; }
+    [data-theme="dark"] .region-chart-grid .card-title { color:#edf2f9; }
+    .region-left-charts .chart-box { height:145px; }
+    .region-sites-card { align-self:stretch; }
+    .region-sites-card .chart-box { height:495px; }
+    @media(max-width:1100px) { .region-insights-grid { grid-template-columns:1fr; } .region-sites-card .chart-box { height:360px; } }
+    @media(max-width:700px) { .insights-page-heading { align-items:flex-start; } .insights-live-indicator { display:none; } .region-chart-grid { grid-template-columns:1fr; } .region-left-charts .chart-box { height:180px; } .region-sites-card .chart-box { height:260px; } }
+
+    /* V24: balanced regional panels and fuller APM cards */
+    #view-insights { padding-top: 2px; }
+    .region-insights-grid { gap:14px; align-items:stretch; }
+    .region-panel { padding:16px; min-height:620px; }
+    .region-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(92px,1fr)); gap:8px; width:100%; margin:0 0 12px; min-height:0; }
+    .region-kpi { min-width:0; width:100%; padding:10px 9px; text-align:center; display:flex; flex-direction:column; justify-content:center; }
+    .region-kpi small { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .region-kpi strong { font-size:1.08rem; white-space:nowrap; }
+    .region-chart-grid { grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr); gap:10px; }
+    .region-left-charts { gap:10px; }
+    .region-left-charts .chart-box { height:142px; }
+    .region-sites-card { align-self:stretch; }
+    .region-sites-card .chart-box { height:466px; }
+    .region-chart-grid .card { padding:11px 10px 9px; }
+    .region-chart-grid .card-title { font-size:.77rem; margin-bottom:6px; }
+    @media(max-width:1100px) { .region-panel { min-height:0; } .region-insights-grid { grid-template-columns:1fr; } .region-chart-grid { grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); } .region-sites-card .chart-box { height:466px; } }
+    @media(max-width:700px) { .region-chart-grid { grid-template-columns:1fr; } .region-left-charts .chart-box { height:180px; } .region-sites-card .chart-box { height:360px; } .region-kpis { grid-template-columns:repeat(auto-fit,minmax(82px,1fr)); } }
+    .region-kpi { cursor:pointer; transition:transform .15s, box-shadow .15s, border-color .15s; }
+    .region-kpi:hover { transform:translateY(-2px); box-shadow:0 5px 14px rgba(0,122,255,.14); border-color:rgba(0,122,255,.45); }
+    .region-kpi.selected { border:2px solid #0875df; background:rgba(0,122,255,.12); }
+    .region-chart-grid canvas { cursor:pointer; }
+    #insight-results th,#insight-results td { padding:9px 10px; text-align:left; border-bottom:1px solid var(--separator); white-space:nowrap; }
+    #insight-results th { font-size:.7rem; text-transform:uppercase; letter-spacing:.4px; color:var(--text-sec); }
+
   </style>
 </head>
 <body>
 
 <script>
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw0dKMUo75IJUplrJB6zqphZWahCmgWa0gsINNBouMG87mWybFlwShIXvl7ttLJIreYTQ/exec';
 </script>
 
 <div class="header">
   <h1>🚨 NOC Live Outages</h1>
   <div class="header-right">
+    <span id="last-refresh" style="font-size:0.75rem; color:var(--text-sec); margin-right:8px;">—</span>
+    <span id="auth-area"></span>
     <button class="btn btn-secondary" onclick="toggleFullscreen()" id="fullscreen-btn" title="Toggle fullscreen">⛶ Fullscreen</button>
     <button class="btn btn-secondary" onclick="toggleTheme()" id="theme-btn">🌙 Dark</button>
-    <div id="auth-area"></div>
-    <button class="btn btn-secondary" id="refresh-btn" onclick="fetchData()">Refresh</button>
+    <button class="btn btn-primary" onclick="openImportModal()">📥 Import Current Down List</button>
+    <button class="btn btn-secondary" id="refresh-btn" onclick="refreshLocalDashboard()">↻ Refresh View</button>
   </div>
 </div>
 
 <div class="container">
   <div class="toolbar" id="global-toolbar">
     <div class="input-group">
-      <label>Search</label>
-      <input type="text" id="f-search" placeholder="Site, APM, State, Region..." oninput="applyFilters()">
+      <label>Site ID Search</label>
+      <input type="search" id="f-search" placeholder="Enter site ID..." oninput="applyFilters()">
     </div>
     <div class="input-group">
       <label>Service Filter</label>
@@ -238,27 +298,17 @@
         <option value="">All Services</option>
       </select>
     </div>
-    <div class="input-group">
-      <label>From Date</label>
-      <input type="date" id="f-date-start" onchange="onDateChange()">
-    </div>
-    <div class="input-group">
-      <label>To Date</label>
-      <input type="date" id="f-date-end" onchange="onDateChange()">
-    </div>
     <button class="btn btn-secondary btn-sm" style="height: 38px; margin-top: 18px;" onclick="clearFilters()">Clear</button>
   </div>
 
   <div class="view-tabs">
     <div class="v-tab active" onclick="switchView('live', this)">Live Board</div>
     <div class="v-tab" onclick="switchView('insights', this)">Insights</div>
-    <div class="v-tab" onclick="switchView('availability', this)">Network Availability</div>
-    <div class="v-tab" onclick="switchView('history', this)">History</div>
   </div>
 
   <!-- LIVE BOARD -->
   <div class="view-container active" id="view-live">
-    <div class="kpi-grid" id="kpi-area"></div>
+    <div class="kpi-grid" id="kpi-area" style="position: sticky; top: 60px; z-index: 10; background: var(--bg); padding: 8px 0; margin: -8px 0 20px 0;"></div>
     <div class="card">
       <div class="card-title">
         <span>Active Outages</span>
@@ -274,8 +324,9 @@
               <th>Severity (Auto)</th>
               <th>Site / Tenant</th>
               <th>APM / State</th>
-              <th>RCA Category</th> <!-- ✅ Renamed from Service -->
-              <th>Field Team (FT)</th>
+              <th>RCA Category</th>
+              <th>TT</th>
+              <th>Detected</th>
               <th>Status</th>
               <th>Duration</th>
               <th>Notes</th>
@@ -283,231 +334,48 @@
             </tr>
           </thead>
           <tbody id="active-tbody">
-            <tr><td colspan="9" style="text-align:center; padding: 40px;">Loading data...</td></tr>
+            <tr><td colspan="10" style="text-align:center; padding: 40px;">Loading data...</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </div>
 
-  <!-- INSIGHTS -->
+  <!-- INSIGHTS: compact regional NOC analysis -->
   <div class="view-container" id="view-insights">
-    <div class="charts-grid">
-      <div class="card">
-        <div class="card-title">Severity Mix</div>
-        <div class="chart-box"><canvas id="chartSeverity"></canvas></div>
+    <div class="region-insights-grid">
+      <section class="region-panel card">
+        <div class="region-heading"><h2 id="region-a-title">Region 1</h2><span class="badge" id="region-a-count">0 outages</span></div>
+        <div class="region-kpis" id="region-a-kpis"></div>
+        <div class="region-chart-grid">
+          <div class="region-left-charts">
+            <div class="card"><div class="card-title">Outages by APM</div><div class="chart-box"><canvas id="aAPM"></canvas></div></div>
+            <div class="card"><div class="card-title">Outages by RCA Category</div><div class="chart-box"><canvas id="aService"></canvas></div></div>
+            <div class="card"><div class="card-title">Outage Aging</div><div class="chart-box"><canvas id="aAge"></canvas></div></div>
+          </div>
+          <div class="card region-sites-card"><div class="card-title">Top 10 Site Duration</div><div class="chart-box"><canvas id="aSites"></canvas></div></div>
+        </div>
+      </section>
+      <section class="region-panel card">
+        <div class="region-heading"><h2 id="region-b-title">Region 2</h2><span class="badge" id="region-b-count">0 outages</span></div>
+        <div class="region-kpis" id="region-b-kpis"></div>
+        <div class="region-chart-grid">
+          <div class="region-left-charts">
+            <div class="card"><div class="card-title">Outages by APM</div><div class="chart-box"><canvas id="bAPM"></canvas></div></div>
+            <div class="card"><div class="card-title">Outages by RCA Category</div><div class="chart-box"><canvas id="bService"></canvas></div></div>
+            <div class="card"><div class="card-title">Outage Aging</div><div class="chart-box"><canvas id="bAge"></canvas></div></div>
+          </div>
+          <div class="card region-sites-card"><div class="card-title">Top 10 Site Duration</div><div class="chart-box"><canvas id="bSites"></canvas></div></div>
+        </div>
+      </section>
+    </div>
+    <section id="insight-results" class="card" style="margin-top:16px;padding:16px;border-radius:18px;display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <div><h3 style="font-size:1rem;margin:0;">Filtered outage results</h3><div id="insight-filter-label" style="font-size:.78rem;color:var(--text-sec);margin-top:4px;"></div></div>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="clearInsightSelection()">✕ Clear selection</button>
       </div>
-      <div class="card">
-        <div class="card-title">Outages by APM</div>
-        <div class="chart-box"><canvas id="chartAPM"></canvas></div>
-      </div>
-      <div class="card">
-        <div class="card-title">Outages by Region</div>
-        <div class="chart-box"><canvas id="chartRegion"></canvas></div>
-      </div>
-      <div class="card">
-        <div class="card-title">Outages by Service</div>
-        <div class="chart-box"><canvas id="chartService"></canvas></div>
-      </div>
-    </div>
-    <div class="charts-grid">
-      <div class="card chart-full-width">
-        <div class="card-title">Daily Outage Trend</div>
-        <div class="chart-box" style="height: 350px;"><canvas id="chartDailyTrend"></canvas></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title">Operational Insights</div>
-      <div class="insight-list" id="insights-list">
-        <div style="text-align:center; color:var(--text-sec); padding:20px;">Analyzing data...</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- AVAILABILITY -->
-  <div class="view-container" id="view-availability">
-    <div class="kpi-grid">
-      <div class="kpi" style="border-color: var(--ios-green);">
-        <div class="kpi-label">Overall Availability (Selected Range)</div>
-        <div class="kpi-val" id="avail-overall" style="color: var(--ios-green)">100%</div>
-        <div class="kpi-sub">Calculated across all filtered sites</div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-title">Site Availability Matrix</div>
-      <div class="table-wrap">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Site ID</th>
-              <th>Region</th>
-              <th>APM</th>
-              <th>State</th>
-              <th>Tenant Base</th>
-              <th>Outages</th>
-              <th>Downtime</th>
-              <th>Availability %</th>
-            </tr>
-          </thead>
-          <tbody id="availability-tbody">
-            <tr><td colspan="8" style="text-align:center; padding:40px;">Calculating...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- HISTORY -->
-  <div class="view-container" id="view-history">
-    <div class="card">
-      <div class="card-title">
-        <span>Resolved Outages</span>
-        <span id="history-count" style="color:var(--text-sec); font-size:0.8rem;"></span>
-      </div>
-      <div class="table-wrap">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Severity</th>
-              <th>Site</th>
-              <th>Service</th>
-              <th>Detected</th>
-              <th>Resolved</th>
-              <th>Duration</th>
-              <th>SLA</th>
-            </tr>
-          </thead>
-          <tbody id="history-tbody">
-            <tr><td colspan="7" style="text-align:center; padding: 40px;">Loading history...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- CREATE MODAL -->
-<div class="modal-back" id="modal-create">
-  <div class="modal">
-    <h2 style="margin-bottom:20px;">Report New Outage</h2>
-    <div class="form-group">
-      <label>Site ID *</label>
-      <input type="text" id="f-site" placeholder="e.g. OCK0001" oninput="previewSiteInfo()">
-    </div>
-    <div id="site-preview" style="display:none; background:rgba(0,0,0,0.1); padding:12px; border-radius:8px; margin-bottom:16px; border:1px solid var(--separator);">
-      <div style="font-size:0.75rem; color:var(--text-sec); margin-bottom:4px;">Auto-filled:</div>
-      <div style="display:flex; flex-wrap:wrap; gap:12px; font-size:0.85rem;">
-        <div><strong>Region:</strong> <span id="pv-region"></span></div>
-        <div><strong>APM:</strong> <span id="pv-apm"></span></div>
-        <div><strong>State:</strong> <span id="pv-state"></span></div>
-        <div><strong>FT:</strong> <span id="pv-ft"></span></div>
-      </div>
-    </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Detected Date</label>
-        <input type="date" id="f-date">
-      </div>
-      <div class="form-group">
-        <label>Detected Time (HHMMSS)</label>
-        <input type="text" id="f-time" placeholder="e.g. 233023" maxlength="8" oninput="formatTimeInput(this)">
-      </div>
-    </div>
-    <div class="form-group">
-      <label>RCA Category *</label>
-      <select id="f-service" onchange="toggleCustomService()">
-        <option value="PC_Failure">DG Failure</option>
-        <option value="No_Power_Issue">No Power Issue</option>
-        <option value="Other">Other</option>
-        <option value="__NEW__" style="font-weight:bold; color:var(--ios-blue);">+ Add New Category...</option>
-      </select>
-      <input type="text" id="f-service-custom" placeholder="Enter new category..." style="display:none; margin-top:8px;">
-    </div>
-    <div class="form-group">
-      <label>Ticket Ref</label>
-      <input type="text" id="f-ticket" placeholder="INC-XXXX">
-    </div>
-    <div class="form-group">
-      <label>Initial Notes</label>
-      <textarea id="f-notes" rows="2" placeholder="Optional details..."></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-create')">Cancel</button>
-      <button class="btn btn-primary" onclick="submitOutage()">Submit Outage</button>
-    </div>
-  </div>
-</div>
-
-<!-- COMMENT MODAL -->
-<div class="modal-back" id="modal-comment">
-  <div class="modal">
-    <h2 style="margin-bottom:20px;">Add Note to <span id="comment-outage-id"></span></h2>
-    <div class="form-group">
-      <textarea id="f-comment" rows="4" placeholder="Type your update here..."></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-comment')">Cancel</button>
-      <button class="btn btn-primary" onclick="submitComment()">Save Note</button>
-    </div>
-  </div>
-</div>
-
-<!-- RESOLVE MODAL -->
-<div class="modal-back" id="modal-resolve">
-  <div class="modal">
-    <h2 style="margin-bottom:20px;">Resolve Outage <span id="resolve-outage-id"></span></h2>
-    <div class="form-row">
-      <div class="form-group">
-        <label>Resolved Date</label>
-        <input type="date" id="r-date">
-      </div>
-      <div class="form-group">
-        <label>Resolved Time (HHMMSS)</label>
-        <input type="text" id="r-time" placeholder="e.g. 233023" maxlength="8" oninput="formatTimeInput(this)">
-      </div>
-    </div>
-    <div class="form-group">
-      <label>Resolution Notes (optional)</label>
-      <textarea id="r-notes" rows="2" placeholder="e.g. Splice completed, link restored"></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-resolve')">Cancel</button>
-      <button class="btn btn-primary" onclick="confirmResolve()">Confirm Resolve</button>
-    </div>
-  </div>
-</div>
-
-<!-- EDIT SERVICE MODAL -->
-<div class="modal-back" id="modal-service">
-  <div class="modal">
-    <h2 style="margin-bottom:20px;">Correct RCA Category</h2>
-    <div class="form-group">
-      <label>New Category</label>
-      <select id="e-service">
-        <option value="PC_Failure">PC_Failure</option>
-        <option value="No_Power">No_Power_Issue</option>
-        <option value="Other">Other</option>
-      </select>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-service')">Cancel</button>
-      <button class="btn btn-primary" onclick="confirmEditService()">Save</button>
-    </div>
-  </div>
-</div>
-
-<!-- EDIT NOTES MODAL -->
-<div class="modal-back" id="modal-notes">
-  <div class="modal">
-    <h2 style="margin-bottom:20px;">Edit Notes</h2>
-    <div class="form-group">
-      <label>Notes</label>
-      <textarea id="e-notes" rows="4" placeholder="Enter updated notes..."></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal('modal-notes')">Cancel</button>
-      <button class="btn btn-primary" onclick="confirmEditNotes()">Save Notes</button>
-    </div>
+      <div style="overflow:auto;"><table style="width:100%;border-collapse:collapse;min-width:760px;font-size:.8rem;"><thead><tr><th>Site</th><th>Tenant</th><th>APM</th><th>State</th><th>Region</th><th>RCA Category</th><th>Down Time</th><th>TT</th></tr></thead><tbody id="insight-results-body"></tbody></table></div>
+    </section>
   </div>
 </div>
 
@@ -516,9 +384,11 @@
   <div class="modal">
     <h2 style="margin-bottom:8px;">Bulk Import Outages</h2>
     <p style="font-size:0.8rem; color:var(--text-sec); margin-bottom:16px;">
-      CSV Format required: <strong>Site, RCA Category, Detected At (YYYY-MM-DD HH:mm:ss), Ticket Ref, Notes</strong><br>
-      Example: <code style="background:rgba(0,0,0,0.2); padding:2px 6px; border-radius:4px;">OCK0001, No_Power_Issue, 2025-11-10 14:23:00, INC-1234, No_Power_Issue</code>
+      Upload the latest site-down CSV. Required column: <strong>Site</strong>. Use the template columns: Site, Tenant, APM, State, Region, RCA Category, Down Time, TT, Note.
     </p>
+    <div style="display:flex; justify-content:flex-end; margin:-4px 0 12px;">
+      <button class="btn btn-secondary btn-sm" type="button" onclick="downloadCsvTemplate()">⬇ Download CSV Template</button>
+    </div>
     <div class="csv-drop-zone" onclick="document.getElementById('csv-file').click()">
       <div style="font-size:2rem; margin-bottom:8px;">📄</div>
       <div style="font-weight:600;">Click to select a CSV file</div>
@@ -538,15 +408,16 @@
   <div class="modal login-modal">
     <div class="brand-logo">N</div>
     <h2>Welcome Back</h2>
-    <div class="subtitle">Sign in to the NOC Dashboard</div>
+    <div class="subtitle">Sign in to the NOC Dashboard · Local browser access</div>
     <div class="form-group">
-      <label>Email</label>
-      <input type="email" id="login-email" placeholder="admin@noc" autocomplete="username">
+      <label>Username</label>
+      <input type="text" id="login-email" placeholder="viewer or editor" autocomplete="username">
     </div>
     <div class="form-group">
       <label>Password</label>
-      <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+      <input type="password" id="login-password" placeholder="Enter password" autocomplete="current-password">
     </div>
+    <div style="font-size:.72rem;color:var(--text-tert);margin-top:8px">Local demo accounts: viewer / viewer123 · editor / editor123</div>
     <div class="error-msg" id="login-error"></div>
     <div class="modal-actions" style="flex-direction:column; gap:8px; margin-top:20px;">
       <button class="btn btn-primary" style="width:100%; justify-content:center;" id="login-submit-btn" onclick="attemptLogin()">Sign In</button>
@@ -569,7 +440,6 @@ let state = {
   tenants: [],
   history: [],
   editingId: null,
-  editingOutage: null,
   csvRows: [],
   tickInterval: null,
   charts: { severity: null, dailyTrend: null, apm: null, region: null, service: null },
@@ -587,6 +457,15 @@ try {
   
   const savedServices = localStorage.getItem('noc_custom_services');
   if (savedServices) state.customServices = JSON.parse(savedServices);
+  
+  // ✅ Persist filters
+  const savedFilters = localStorage.getItem('noc_filters');
+  if (savedFilters) {
+    try {
+      const parsed = JSON.parse(savedFilters);
+      state.filters = { ...state.filters, ...parsed };
+    } catch (e) {}
+  }
 } catch(e) {}
 
 function toggleTheme() {
@@ -768,6 +647,7 @@ function fetchData() {
     .then(res => {
       if (res.success) {
         state.outages = res.data.map(o => calculateDynamicSeverity(o));
+        document.getElementById('last-refresh').textContent = 'Updated ' + new Date().toLocaleTimeString();
         applyFilters();
       }
     }).catch(e => console.error(e));
@@ -783,10 +663,16 @@ function fetchData() {
   onDateChange();
 }
 
-function onDateChange() {
+// ✅ Debounce history fetch on identical range
+let lastHistoryRange = '';
+function onDateChange(force) {
   const start = document.getElementById('f-date-start').value;
   const end = document.getElementById('f-date-end').value;
   if (!start || !end) return;
+  
+  const key = start + '|' + end;
+  if (!force && key === lastHistoryRange) return;
+  lastHistoryRange = key;
 
   fetch(SCRIPT_URL + `?view=history&from=${start}&to=${end}&page=1&pageSize=500&t=` + Date.now())
     .then(r => r.json())
@@ -804,25 +690,31 @@ function calculateDynamicSeverity(outage) {
   const t = state.tenants.find(x => x.Tenant === outage.Tenant);
   if (!t) return outage;
 
-  const p1Sla = Number(t.P1_SLA) || 30;
-  const p2Sla = Number(t.P2_SLA) || 120;
-  const p3Sla = Number(t.P3_SLA) || 480;
+  // ✅ New column names with backward-compat fallback
+  const t43 = Number(t.T_P4_P3 ?? t.P1_SLA) || 30;
+  const t32 = Number(t.T_P3_P2 ?? t.P2_SLA) || 120;
+  const t21 = Number(t.T_P2_P1 ?? t.P3_SLA) || 480;
   
   const start = new Date(outage['Detected At']).getTime();
   const end = outage['Resolved At'] ? new Date(outage['Resolved At']).getTime() : Date.now();
   const elapsedMins = Math.floor((end - start) / 60000);
 
   let newSev = 'P4';
-  if (elapsedMins > p3Sla) newSev = 'P1';
-  else if (elapsedMins > p2Sla) newSev = 'P2';
-  else if (elapsedMins > p1Sla) newSev = 'P3';
+  if (elapsedMins > t21) newSev = 'P1';
+  else if (elapsedMins > t32) newSev = 'P2';
+  else if (elapsedMins > t43) newSev = 'P3';
 
   outage.Severity = newSev;
   
-  const newSlaMins = newSev === 'P1' ? p1Sla : newSev === 'P2' ? p2Sla : newSev === 'P3' ? p3Sla : (Number(t.P4_SLA) || 1440);
-  outage.SLA_Minutes = newSlaMins;
-  outage.SLA_Remaining_Minutes = newSlaMins - elapsedMins;
-  outage.SLA_Breached = elapsedMins > newSlaMins;
+  // ✅ SLA for CURRENT severity (not next one)
+  const currentSla = newSev === 'P1' ? t21
+                   : newSev === 'P2' ? t32
+                   : newSev === 'P3' ? t43
+                   : (Number(t.P4_SLA) || 1440);
+  
+  outage.SLA_Minutes = currentSla;
+  outage.SLA_Remaining_Minutes = currentSla - elapsedMins;
+  outage.SLA_Breached = elapsedMins > currentSla;
 
   return outage;
 }
@@ -834,14 +726,15 @@ function applyFilters() {
   state.filters.search = document.getElementById('f-search').value.toLowerCase();
   state.filters.service = document.getElementById('f-service-filter').value;
 
+  // ✅ Persist filters
+  try {
+    localStorage.setItem('noc_filters', JSON.stringify(state.filters));
+  } catch(e) {}
+
   state.filtered = state.outages.filter(o => {
     if (state.filters.search) {
       const q = state.filters.search;
-      const matches = 
-        String(o.Site).toLowerCase().includes(q) ||
-        String(o.APM).toLowerCase().includes(q) ||
-        String(o.State).toLowerCase().includes(q) ||
-        String(o.Region).toLowerCase().includes(q);
+      const matches = String(o.Site || '').toLowerCase().includes(q);
       if (!matches) return false;
     }
     if (state.filters.service && o.Service !== state.filters.service) return false;
@@ -855,7 +748,13 @@ function applyFilters() {
 
 function setCardFilter(type, value) {
   if (type === 'severity') {
-    state.filters.severity = state.filters.severity === value ? '' : value;
+    // ✅ Clicking "Total Active" clears ALL severity + apm filters
+    if (value === '') {
+      state.filters.severity = '';
+      state.filters.apm = '';
+    } else {
+      state.filters.severity = state.filters.severity === value ? '' : value;
+    }
   } else if (type === 'apm') {
     state.filters.apm = state.filters.apm === value ? '' : value;
   }
@@ -866,6 +765,9 @@ function clearFilters() {
   document.getElementById('f-search').value = '';
   document.getElementById('f-service-filter').value = '';
   state.filters = { search: '', service: '', severity: '', apm: '' };
+  try {
+    localStorage.removeItem('noc_filters');
+  } catch(e) {}
   applyFilters();
 }
 
@@ -897,12 +799,16 @@ function renderAll() {
 function renderLiveBoard() {
   const kpiArea = document.getElementById('kpi-area');
   
-  const total = state.outages.length;
-  const p1 = state.outages.filter(o => o.Severity === 'P1').length;
-  const p2 = state.outages.filter(o => o.Severity === 'P2').length;
+  // ✅ KPI cards reflect filtered results (search + filters)
+  const source = state.filtered;
   
+  const total = source.length;
+  const p1 = source.filter(o => o.Severity === 'P1').length;
+  const p2 = source.filter(o => o.Severity === 'P2').length;
+  
+  // ✅ APM counts come from filtered results too
   const apmCounts = {};
-  state.outages.forEach(o => { 
+  source.forEach(o => { 
     const a = o.APM || 'Unknown';
     apmCounts[a] = (apmCounts[a] || 0) + 1; 
   });
@@ -940,7 +846,10 @@ function renderLiveBoard() {
   tbody.innerHTML = '';
   
   if (state.filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 40px; color:var(--text-sec);">No active outages match the current filters.</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding: 40px; color:var(--text-sec);">
+      No active outages match the current filters.
+      <br><button class="btn btn-secondary btn-sm" style="margin-top:12px;" onclick="clearFilters()">Clear Filters</button>
+    </td></tr>`;
     return;
   }
   
@@ -951,6 +860,7 @@ function renderLiveBoard() {
 
   sorted.forEach(o => {
     const tr = document.createElement('tr');
+    tr.dataset.outageId = o.ID;
     const startMs = new Date(o['Detected At']).getTime();
     const elapsed = Math.floor((Date.now() - startMs) / 60000);
     
@@ -961,10 +871,10 @@ function renderLiveBoard() {
       <button class="btn btn-primary btn-sm" onclick="openResolveModal('${o.ID}')">Resolve</button>
     ` : '';
 
-    const notesText = o.Notes || o['Ticket Ref'] || '-';
+    const notesText = o.Notes || '-';
 
     tr.innerHTML = `
-      <td class="sev-${o.Severity}">${o.Severity}</td>
+      <td class="sev-${o.Severity}" data-sev-cell="${o.ID}">${o.Severity}</td>
       <td>
         <div style="font-weight:600">${o.Site}</div>
         <div style="font-size:0.7rem; color:var(--text-sec)">${o.Tenant} · ${o.Region}</div>
@@ -979,7 +889,11 @@ function renderLiveBoard() {
           ${canEdit ? `<button class="icon-btn" onclick="openEditService('${o.ID}', '${o.Service}')" title="Edit Category">✏️</button>` : ''}
         </div>
       </td>
-      <td>${o.FT || '-'}</td>
+      <td>${escapeHtml(o['Ticket Ref'] || '-')}</td>
+      <td>
+        <div style="font-size:0.8rem; font-weight:600;">${formatDetected(o['Detected At'])}</div>
+        <div style="font-size:0.7rem; color:var(--text-sec);">${formatDetectedRelative(o['Detected At'])}</div>
+      </td>
       <td><span class="badge status-${o.Status}">${o.Status}</span></td>
       <td>
         <div class="timer-box" data-detected="${o['Detected At']}" data-sla="${o.SLA_Minutes || 0}" data-breached="${o.SLA_Breached}">
@@ -1003,14 +917,36 @@ function renderLiveBoard() {
 function startTimers() {
   if (state.tickInterval) clearInterval(state.tickInterval);
   state.tickInterval = setInterval(() => {
+    // ✅ Re-evaluate severity live — only re-render if something changed
+    let needsRerender = false;
+    state.outages.forEach(o => {
+      if (o['Resolved At']) return;
+      const oldSev = o.Severity;
+      calculateDynamicSeverity(o);
+      if (o.Severity !== oldSev) needsRerender = true;
+    });
+
+    if (needsRerender) {
+      applyFilters();
+      return;
+    }
+
+    // Cheap path: just update duration + relative timestamp text
     document.querySelectorAll('[data-detected]').forEach(el => {
       const detected = new Date(el.dataset.detected).getTime();
       if (isNaN(detected)) return;
-      const now = Date.now();
-      const elapsedMins = Math.floor((now - detected) / 60000);
-      
+      const elapsedMins = Math.floor((Date.now() - detected) / 60000);
       const durEl = el.querySelector('.timer-main');
       if (durEl) durEl.textContent = formatDuration(elapsedMins);
+    });
+    
+    // Also refresh relative timestamps in Detected column
+    document.querySelectorAll('tr[data-outage-id]').forEach(tr => {
+      const id = tr.dataset.outageId;
+      const o = state.outages.find(x => String(x.ID) === String(id));
+      if (!o) return;
+      const relEl = tr.querySelector('td:nth-child(6) > div:nth-child(2)');
+      if (relEl) relEl.textContent = formatDetectedRelative(o['Detected At']);
     });
   }, 1000);
 }
@@ -1021,6 +957,35 @@ function formatDuration(mins) {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   return h + 'h ' + m + 'm';
+}
+
+/* =========================================================
+   DETECTED TIME FORMATTERS
+   ========================================================= */
+function formatDetected(dateStr) {
+  if (!dateStr) return '-';
+  const d = new Date(dateStr);
+  if (isNaN(d)) return dateStr;
+  return d.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function formatDetectedRelative(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  if (isNaN(d)) return '';
+  const diffMins = Math.floor((Date.now() - d.getTime()) / 60000);
+  if (diffMins < 1) return 'just now';
+  if (diffMins < 60) return `${diffMins}m ago`;
+  const h = Math.floor(diffMins / 60);
+  const m = diffMins % 60;
+  if (h < 24) return `${h}h ${m}m ago`;
+  const days = Math.floor(h / 24);
+  return `${days}d ${h % 24}h ago`;
 }
 
 /* =========================================================
@@ -1231,7 +1196,7 @@ function renderCharts() {
     options: { ...commonOptions, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { display: false } } } }
   });
 
-    // Region
+  // Region
   const regCounts = {};
   f.forEach(o => { const r = o.Region || 'Unknown'; regCounts[r] = (regCounts[r] || 0) + 1; });
   const regLabels = Object.keys(regCounts);
@@ -1266,11 +1231,7 @@ function renderHistory() {
   const filteredHistory = state.history.filter(o => {
     if (state.filters.search) {
       const q = state.filters.search;
-      const matches = 
-        String(o.Site).toLowerCase().includes(q) ||
-        String(o.APM).toLowerCase().includes(q) ||
-        String(o.State).toLowerCase().includes(q) ||
-        String(o.Region).toLowerCase().includes(q);
+      const matches = String(o.Site || '').toLowerCase().includes(q);
       if (!matches) return false;
     }
     if (state.filters.service && o.Service !== state.filters.service) return false;
@@ -1314,6 +1275,12 @@ function renderHistory() {
    NAVIGATION
    ========================================================= */
 function switchView(viewId, el) {
+  // ✅ Clear timer when leaving Live Board
+  if (viewId !== 'live' && state.tickInterval) {
+    clearInterval(state.tickInterval);
+    state.tickInterval = null;
+  }
+
   document.querySelectorAll('.v-tab').forEach(t => t.classList.remove('active'));
   el.classList.add('active');
   
@@ -1323,6 +1290,7 @@ function switchView(viewId, el) {
   if (viewId === 'insights') renderInsightsAndCharts();
   if (viewId === 'availability') renderAvailability();
   if (viewId === 'history') renderHistory();
+  if (viewId === 'live') startTimers();
 }
 
 /* =========================================================
@@ -1393,7 +1361,7 @@ function openCreateModal() {
   document.getElementById('modal-create').classList.add('show');
 }
 
-function submitOutage() {
+function submitOutage(e) {
   const detectedAt = getDateTime('f-date', 'f-time');
   if (!detectedAt) return showToast('Date and Time are required', 'error');
 
@@ -1419,7 +1387,9 @@ function submitOutage() {
 
   if (!data.Site) return showToast('Site ID is required', 'error');
 
-  const btn = event.target;
+  // ✅ Use explicit event target (Firefox-safe)
+  const btn = (e && e.target) || document.querySelector('#modal-create .btn-primary');
+  const originalText = btn.textContent;
   btn.disabled = true; btn.textContent = 'Submitting...';
 
   postAction('create', data)
@@ -1430,7 +1400,7 @@ function submitOutage() {
     })
     .catch(err => showToast(err.message, 'error'))
     .finally(() => {
-      btn.disabled = false; btn.textContent = 'Submit Outage';
+      btn.disabled = false; btn.textContent = originalText;
     });
 }
 
@@ -1456,11 +1426,15 @@ function openResolveModal(id) {
   document.getElementById('modal-resolve').classList.add('show');
 }
 
-function confirmResolve() {
+function confirmResolve(e) {
   const resolvedAt = getDateTime('r-date', 'r-time');
   if (!resolvedAt) return showToast('Resolution date and time are required', 'error');
   
-  const btn = event.target;
+  // ✅ Human error guardrail
+  if (!confirm('Resolve this outage? This cannot be undone.')) return;
+  
+  const btn = (e && e.target) || document.querySelector('#modal-resolve .btn-primary');
+  const originalText = btn.textContent;
   btn.disabled = true; btn.textContent = 'Resolving...';
 
   postAction('resolve', { 
@@ -1471,11 +1445,13 @@ function confirmResolve() {
     .then(() => {
       showToast('Outage resolved');
       closeModal('modal-resolve');
+      // ✅ Force history refresh so the resolved outage appears immediately
+      onDateChange(true);
       fetchData();
     })
     .catch(err => showToast(err.message, 'error'))
     .finally(() => {
-      btn.disabled = false; btn.textContent = 'Confirm Resolve';
+      btn.disabled = false; btn.textContent = originalText;
     });
 }
 
@@ -1488,9 +1464,10 @@ function openEditService(id, currentService) {
   document.getElementById('modal-service').classList.add('show');
 }
 
-function confirmEditService() {
+function confirmEditService(e) {
   const newService = document.getElementById('e-service').value;
-  const btn = event.target;
+  const btn = (e && e.target) || document.querySelector('#modal-service .btn-primary');
+  const originalText = btn.textContent;
   btn.disabled = true; btn.textContent = 'Saving...';
 
   postAction('updateService', { id: state.editingId, Service: newService })
@@ -1501,12 +1478,12 @@ function confirmEditService() {
     })
     .catch(err => {
       showToast(err.message, 'error');
-      btn.disabled = false; btn.textContent = 'Save';
+      btn.disabled = false; btn.textContent = originalText;
     });
 }
 
 /* =========================================================
-   EDIT NOTES MODAL ✅ NEW
+   EDIT NOTES MODAL
    ========================================================= */
 function openEditNotes(id, currentNotes) {
   state.editingId = id;
@@ -1514,9 +1491,10 @@ function openEditNotes(id, currentNotes) {
   document.getElementById('modal-notes').classList.add('show');
 }
 
-function confirmEditNotes() {
+function confirmEditNotes(e) {
   const newNotes = document.getElementById('e-notes').value.trim();
-  const btn = event.target;
+  const btn = (e && e.target) || document.querySelector('#modal-notes .btn-primary');
+  const originalText = btn.textContent;
   btn.disabled = true; btn.textContent = 'Saving...';
 
   postAction('updateNotes', { id: state.editingId, Notes: newNotes })
@@ -1527,7 +1505,7 @@ function confirmEditNotes() {
     })
     .catch(err => {
       showToast(err.message, 'error');
-      btn.disabled = false; btn.textContent = 'Save Notes';
+      btn.disabled = false; btn.textContent = originalText;
     });
 }
 
@@ -1537,7 +1515,6 @@ function confirmEditNotes() {
 async function openImportModal() {
   if (!state.user) return showToast('Login required', 'error');
   
-  // ✅ Fetch fresh data before opening the modal
   try {
     const res = await fetch(SCRIPT_URL + '?view=active&t=' + Date.now()).then(r => r.json());
     if (res.success) {
@@ -1554,6 +1531,22 @@ async function openImportModal() {
   document.getElementById('btn-import-submit').disabled = true;
   document.getElementById('btn-import-submit').textContent = 'Import Outages';
   document.getElementById('modal-import').classList.add('show');
+}
+
+function downloadCsvTemplate() {
+  // These are the exact columns currently read by the CSV importer.
+  const headers = ['Site','Tenant','APM','State','Region','RCA Category','Down Time','TT','Note'];
+  const csv = headers.join(',') + '\r\n';
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'NOC_Outage_Import_Template.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  showToast('CSV template downloaded', 'success');
 }
 
 function handleCsvFile(event) {
@@ -1575,22 +1568,20 @@ function parseCsv(text) {
   const duplicates = [];
   const errors = [];
   
-  // Helper: build a unique key for deduplication
   function buildKey(site, service, detected, ticket) {
     const t = String(ticket || '').trim().toLowerCase();
     if (t) {
-      // Primary: Ticket Ref (most reliable)
       return `ticket:${t}`;
     }
-    // Fallback: Site + Service + Minute
-    const timeKey = String(detected || '').trim().slice(0, 16); // YYYY-MM-DD HH:mm
+    const timeKey = String(detected || '').trim().slice(0, 16);
     return `fallback:${String(site).trim().toLowerCase()}|${String(service).trim().toLowerCase()}|${timeKey}`;
   }
   
-  // Build existing keys from active outages
-  const existingKeys = new Set(
-    state.outages.map(o => buildKey(o.Site, o.Service, o['Detected At'], o['Ticket Ref']))
-  );
+  // ✅ Dedupe against active AND history
+  const existingKeys = new Set([
+    ...state.outages.map(o => buildKey(o.Site, o.Service, o['Detected At'], o['Ticket Ref'])),
+    ...state.history.map(o => buildKey(o.Site, o.Service, o['Detected At'], o['Ticket Ref']))
+  ]);
   const csvKeys = new Set();
   
   for (let i = 1; i < lines.length; i++) {
@@ -1605,7 +1596,7 @@ function parseCsv(text) {
     const key = buildKey(site, service, detected, ticket);
     
     if (existingKeys.has(key)) {
-      duplicates.push({ row: i+1, site, service, reason: `Already active (${ticket ? 'ticket ' + ticket : 'site+time match'})` });
+      duplicates.push({ row: i+1, site, service, reason: `Already exists (${ticket ? 'ticket ' + ticket : 'site+time match'})` });
       continue;
     }
     if (csvKeys.has(key)) {
@@ -1695,7 +1686,6 @@ function submitCsvImport() {
       showToast(`✅ Imported ${successCount}${errorCount > 0 ? `, ${errorCount} failed` : ''}`, successCount > 0 ? 'success' : 'error');
       closeModal('modal-import');
       
-      // ✅ Force a fresh fetch and WAIT for it to complete
       try {
         const res = await fetch(SCRIPT_URL + '?view=active&t=' + Date.now()).then(r => r.json());
         if (res.success) {
@@ -1784,30 +1774,295 @@ function postAction(action, data) {
 }
 
 /* =========================================================
-   INITIALIZATION
+   FRONTEND-ONLY CSV MODE
    ========================================================= */
-(function init() {
-  const today = new Date();
-  const lastMonth = new Date();
-  lastMonth.setMonth(today.getMonth() - 1);
-  
-  const fmt = d => {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+const LOCAL_DATA_KEY = 'noc_live_outages_csv_v1';
+const RESTORED_SITES_KEY = 'noc_live_restored_site_suppressions_v1';
+const regionCharts = {};
+function refreshLocalDashboard() { applyFilters(); showToast('Dashboard refreshed from the current CSV data'); }
+function fetchData() { refreshLocalDashboard(); }
+function onDateChange() { /* date history filters are not used in live-list mode */ }
+function renderAuth() {
+  const area=document.getElementById('auth-area');
+  const importBtn=document.getElementById('btn-import-csv');
+  const headerImport=document.querySelector('.header .btn-primary[onclick="openImportModal()"]');
+  if(!state.user){
+    area.innerHTML='<button class="btn btn-primary" onclick="openLoginModal()">Sign In</button>';
+    if(importBtn) importBtn.style.display='none'; if(headerImport) headerImport.style.display='none';
+  } else {
+    const isEditor=state.user.role==='editor';
+    area.innerHTML=`<span class="badge" style="margin-right:8px;background:${isEditor?'rgba(52,199,89,.15)':'rgba(0,122,255,.15)'};color:${isEditor?'var(--ios-green)':'var(--ios-blue)'}">${state.user.role.toUpperCase()}</span><button class="btn btn-secondary btn-sm" onclick="logoutLocal()">Log out</button>`;
+    if(importBtn) importBtn.style.display=isEditor?'inline-flex':'none'; if(headerImport) headerImport.style.display=isEditor?'inline-flex':'none';
+  }
+  renderLiveBoard();
+}
+function openLoginModal(){ document.getElementById('login-email').value=''; document.getElementById('login-password').value=''; document.getElementById('login-error').style.display='none'; document.getElementById('modal-login').classList.add('show'); }
+function attemptLogin(){
+  const u=document.getElementById('login-email').value.trim().toLowerCase(), p=document.getElementById('login-password').value;
+  const role=(u==='editor'&&p==='editor123')?'editor':(u==='viewer'&&p==='viewer123')?'viewer':'';
+  if(!role){const e=document.getElementById('login-error');e.textContent='Invalid username or password';e.style.display='block';return;}
+  state.user={username:u,role}; try{localStorage.setItem('noc_local_user',JSON.stringify(state.user));}catch(e){}
+  closeModal('modal-login');renderAuth();applyFilters();showToast('Signed in as '+role);
+}
+function logoutLocal(){state.user=null;try{localStorage.removeItem('noc_local_user');}catch(e){}renderAuth();applyFilters();showToast('Logged out');}
+function canEditLocal(){return !!state.user&&state.user.role==='editor';}
+function postAction() { return Promise.reject(new Error('Actions are disabled in CSV-only mode')); }
+function openImportModal() {
+  if(!canEditLocal()) return showToast('Editor access required to import CSV','error');
+  state.csvRows = [];
+  document.getElementById('csv-preview').style.display = 'none';
+  document.getElementById('csv-preview').innerHTML = '';
+  document.getElementById('csv-file').value = '';
+  document.getElementById('btn-import-submit').disabled = true;
+  document.getElementById('btn-import-submit').textContent = 'Load Current Down List';
+  document.getElementById('modal-import').classList.add('show');
+}
+function parseCsvMatrix(text) {
+  const rows=[]; let row=[], cell='', quoted=false;
+  for(let i=0;i<text.length;i++) {
+    const c=text[i];
+    if(c==='"' && quoted && text[i+1]==='"') { cell+='"'; i++; }
+    else if(c==='"') quoted=!quoted;
+    else if(c===',' && !quoted) { row.push(cell.trim()); cell=''; }
+    else if((c==='\n' || c==='\r') && !quoted) {
+      if(c==='\r' && text[i+1]==='\n') i++;
+      row.push(cell.trim()); if(row.some(v=>v!=='')) rows.push(row); row=[]; cell='';
+    } else cell+=c;
+  }
+  row.push(cell.trim()); if(row.some(v=>v!=='')) rows.push(row);
+  return rows;
+}
+function normalizeHeader(h) { return String(h||'').replace(/^\uFEFF/,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function handleCsvFile(event) {
+  const file=event.target.files[0]; if(!file) return;
+  const reader=new FileReader(); reader.onload=e=>parseCsv(e.target.result); reader.readAsText(file);
+}
+function parseCsv(text) {
+  const matrix=parseCsvMatrix(text);
+  if(matrix.length<2) return showToast('CSV is empty or missing data rows','error');
+  const headers=matrix[0].map(normalizeHeader);
+  const find=(names)=>headers.findIndex(h=>names.includes(h));
+  const ix={
+    site:find(['site','siteid','sitecode','sitename','nodeb']), tenant:find(['tenant','operator','customer']),
+    apm:find(['apm','areapm','cluster']), state:find(['state','township','city']),
+    region:find(['region','regionname','zone']), rca:find(['rcacategory','rca','category','service','faultcategory']),
+    down:find(['downtime','detectedat','detectedtime','starttime','downsince','outagestart','faultstart','dateandtime']),
+    tt:find(['tt','ticket','ticketref','ticketid','troubleticket','incident','incidentid','crq']),
+    note:find(['note','notes','remark','remarks','description','comment'])
   };
-  
-  document.getElementById('f-date-start').value = fmt(lastMonth);
-  document.getElementById('f-date-end').value = fmt(today);
+  if(ix.site<0) return showToast('CSV must contain a Site column','error');
+  const rows=[], errors=[];
+  for(let r=1;r<matrix.length;r++) {
+    const c=matrix[r], get=k=>ix[k]>=0?(c[ix[k]]||'').trim():'';
+    const site=get('site'); if(!site) { errors.push(r+1); continue; }
+    let down=get('down'); if(!down) down=new Date().toISOString().slice(0,19).replace('T',' ');
+    const dt=new Date(down.replace(/^(\d{4})-(\d{2})-(\d{2})\s/, '$1-$2-$3T'));
+    const age=Number.isNaN(dt.getTime())?0:Math.max(0,Math.floor((Date.now()-dt.getTime())/60000));
+    const severity=age>=480?'P1':age>=120?'P2':age>=30?'P3':'P4';
+    rows.push({ID:'CSV-'+Date.now()+'-'+r,Site:site,Tenant:get('tenant')||'-',APM:get('apm')||'Unknown',State:get('state')||'-',Region:get('region')||'Unassigned',Service:get('rca')||'Uncategorized','Detected At':down,'Ticket Ref':get('tt'),Notes:get('note'),Severity:severity,Status:'Down',SLA_Breached:age>=480});
+  }
+  if(!rows.length) return showToast('No valid site records found in CSV','error');
+  state.csvRows=rows;
+  const preview=document.getElementById('csv-preview'); preview.style.display='block';
+  preview.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px"><strong style="color:var(--ios-green)">${rows.length} valid site-down records</strong><span style="color:var(--ios-orange)">${errors.length} skipped rows</span></div><div style="font-size:.78rem;color:var(--text-sec)">Regions: ${[...new Set(rows.map(x=>x.Region))].map(escapeHtml).join(', ')} · APMs: ${[...new Set(rows.map(x=>x.APM))].map(escapeHtml).join(', ')}</div><div style="font-size:.75rem;margin-top:8px">${rows.slice(0,6).map(x=>`${escapeHtml(x.Site)} · ${escapeHtml(x.Tenant)} · ${escapeHtml(x.APM)} · ${escapeHtml(x.Region)} · ${escapeHtml(x.Service)}`).join('<br>')}${rows.length>6?`<br>… and ${rows.length-6} more`:''}</div>`;
+  const btn=document.getElementById('btn-import-submit'); btn.disabled=false; btn.textContent=`Replace Live List (${rows.length})`;
+}
+function submitCsvImport() {
+  if(!canEditLocal()) return showToast('Editor access required','error');
+  if(!state.csvRows.length) return;
+  const imported=[...state.csvRows];
+  let suppressed=[]; try { suppressed=JSON.parse(localStorage.getItem(RESTORED_SITES_KEY)||'[]'); } catch(e) {}
+  const importedSites=new Set(imported.map(o=>String(o.Site||'').trim().toLowerCase()));
+  // Keep manually restored sites hidden while the hourly source CSV still lists them.
+  suppressed=suppressed.filter(site=>importedSites.has(site));
+  try { localStorage.setItem(RESTORED_SITES_KEY,JSON.stringify(suppressed)); } catch(e) {}
+  state.outages=imported.filter(o=>!suppressed.includes(String(o.Site||'').trim().toLowerCase())).map(o=>({...o})); state.history=[];
+  persistLocalOutages();
+  closeModal('modal-import'); state.filters={search:'',service:'',severity:'',apm:''};
+  document.getElementById('f-search').value=''; document.getElementById('f-service-filter').value='';
+  applyFilters(); showToast(`Loaded ${state.outages.length} active site-down records`);
+}
+function switchView(viewId,el) {
+  document.querySelectorAll('.v-tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.view-container').forEach(c=>c.classList.remove('active'));
+  document.getElementById('view-'+viewId).classList.add('active');
+  if(viewId==='insights') renderInsightsAndCharts();
+  if(viewId==='live') startTimers();
+}
+function renderAll() {
+  renderLiveBoard(); updateServiceFilter();
+  if(document.getElementById('view-insights').classList.contains('active')) renderInsightsAndCharts();
+}
+const nocDataLabelsPlugin={id:'nocDataLabels',afterDatasetsDraw(chart){
+  const {ctx}=chart; ctx.save(); ctx.fillStyle=document.documentElement.getAttribute('data-theme')==='dark'?'#f5f5f7':'#222'; ctx.font='600 10px sans-serif';
+  chart.data.datasets.forEach((ds,di)=>{const meta=chart.getDatasetMeta(di);meta.data.forEach((el,i)=>{const raw=ds.data[i];if(raw===undefined||raw===null||raw===0)return;const pos=el.tooltipPosition();const txt=ds.label==='Duration'?formatDuration(Math.round(raw*60)):String(raw);if(chart.options.indexAxis==='y'){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,pos.x+5,pos.y);}else{ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(txt,pos.x,pos.y-3);}});});ctx.restore();}};
+let insightSelection = null;
+function clearInsightSelection(){ insightSelection=null; renderInsightsAndCharts(); }
+function selectInsightFilter(region,field,value){
+  if(insightSelection && insightSelection.region===region && insightSelection.field===field && insightSelection.value===value) insightSelection=null;
+  else insightSelection={region,field,value};
+  renderInsightsAndCharts();
+}
+function chartCount(canvasId,type,labels,values,color,opts={}){
+  if(regionCharts[canvasId])regionCharts[canvasId].destroy();const canvas=document.getElementById(canvasId);if(!canvas)return;
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  regionCharts[canvasId]=new Chart(canvas,{type,data:{labels:labels.length?labels:['No data'],datasets:[{label:opts.label||'Outages',data:labels.length?values:[0],backgroundColor:color,borderColor:color,borderWidth:1,borderRadius:4,barThickness:opts.horizontal?14:undefined}]},plugins:[nocDataLabelsPlugin],options:{indexAxis:opts.horizontal?'y':'x',responsive:true,maintainAspectRatio:false,onClick:(event,elements,chart)=>{if(!elements.length||!opts.field)return;const i=elements[0].index;const value=chart.data.labels[i];if(value!=='No data')selectInsightFilter(opts.region,opts.field,value);},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>opts.duration?` ${formatDuration(Math.round(c.raw*60))}`:` ${c.raw} outages`}}},layout:{padding:{top:14,right:opts.horizontal?30:8}},scales:{x:{beginAtZero:true,ticks:{color:dark?'#ccc':'#555',font:{size:9},precision:0},grid:{display:!opts.horizontal}},y:{beginAtZero:true,ticks:{color:dark?'#ccc':'#555',font:{size:9},precision:0},grid:{display:opts.horizontal}}}}});
+}
+function renderRegion(prefix,name,items){
+  document.getElementById(prefix+'-title').textContent=name;
+  document.getElementById(prefix+'-count').textContent=items.length+' outages';
+  const idPrefix=prefix==='region-a'?'a':'b';
+  const apmCounts={}; items.forEach(o=>{const k=o.APM||'Unknown';apmCounts[k]=(apmCounts[k]||0)+1;});
+  const apmEntries=Object.entries(apmCounts).sort((a,b)=>b[1]-a[1]);
+  document.getElementById(prefix+'-kpis').innerHTML=apmEntries.length
+    ? apmEntries.map(([label,value])=>`<div class="region-kpi ${insightSelection&&insightSelection.region===name&&insightSelection.field==='APM'&&insightSelection.value===label?'selected':''}" data-apm-filter="${escapeHtml(label)}" role="button" tabindex="0" title="Click to filter by ${escapeHtml(label)}"><small>${escapeHtml(label)}</small><strong>${value} down</strong></div>`).join('')
+    : '<div class="region-kpi"><small>APM</small><strong>No active outages</strong></div>';
+  document.querySelectorAll(`#${prefix}-kpis [data-apm-filter]`).forEach(card=>{
+    const activate=()=>selectInsightFilter(name,'APM',card.getAttribute('data-apm-filter'));
+    card.addEventListener('click',activate);
+    card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});
+  });
+  const counts=field=>{const m={};items.forEach(o=>{const k=o[field]||'Unknown';m[k]=(m[k]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+  const apm=apmEntries.slice(0,10);chartCount(idPrefix+'APM','bar',apm.map(x=>x[0]),apm.map(x=>x[1]),'#2684ff',{region:name,field:'APM'});
+  const rca=counts('Service').slice(0,10);chartCount(idPrefix+'Service','bar',rca.map(x=>x[0]),rca.map(x=>x[1]),'#34c759',{region:name,field:'Service'});
+  const ages=items.map(o=>Math.max(0,(Date.now()-new Date(o['Detected At']).getTime())/3600000||0));
+  const buckets={'< 1h':0,'1–4h':0,'4–12h':0,'12–24h':0,'> 24h':0};
+  ages.forEach(h=>{buckets[h<1?'< 1h':h<4?'1–4h':h<12?'4–12h':h<24?'12–24h':'> 24h']++;});
+  chartCount(idPrefix+'Age','bar',Object.keys(buckets),Object.values(buckets),'#a78bfa',{region:name,field:'AgeBucket'});
+  const bySite={};items.forEach(o=>{const site=o.Site||'Unknown';const h=Math.max(0,(Date.now()-new Date(o['Detected At']).getTime())/3600000||0);bySite[site]=Math.max(bySite[site]||0,h);});
+  const sites=Object.entries(bySite).sort((a,b)=>b[1]-a[1]).slice(0,20);
+  chartCount(idPrefix+'Sites','bar',sites.map(x=>x[0]),sites.map(x=>x[1]),'#ff9500',{horizontal:true,duration:true,label:'Duration',region:name,field:'Site'});
+}
+function renderInsightsAndCharts() {
+  const base=state.filtered;
+  const regs=[...new Set(base.map(o=>o.Region||'Unassigned'))].sort();
+  const regionA=regs[0]||'Region 1', regionB=regs.find(r=>r!==regionA)||'Region 2';
+  let selected=base;
+  if(insightSelection){
+    selected=base.filter(o=>{
+      if((o.Region||'Unassigned')!==insightSelection.region)return false;
+      if(insightSelection.field==='AgeBucket'){
+        const h=Math.max(0,(Date.now()-new Date(o['Detected At']).getTime())/3600000||0);
+        const bucket=h<1?'< 1h':h<4?'1–4h':h<12?'4–12h':h<24?'12–24h':'> 24h';return bucket===insightSelection.value;
+      }
+      const field=insightSelection.field==='Site'?'Site':insightSelection.field;
+      return (o[field]||'Unknown')===insightSelection.value;
+    });
+  }
+  const filteredRegions=[...new Set(selected.map(o=>o.Region||'Unassigned'))];
+  renderRegion('region-a',regionA,selected.filter(o=>(o.Region||'Unassigned')===regionA));
+  renderRegion('region-b',regionB,selected.filter(o=>(o.Region||'Unassigned')===regionB));
+  const panel=document.getElementById('insight-results');
+  if(insightSelection){
+    panel.style.display='block';
+    document.getElementById('insight-filter-label').textContent=`${insightSelection.region} · ${insightSelection.field==='Service'?'RCA Category':insightSelection.field}: ${insightSelection.value} · ${selected.length} matching outage(s)`;
+    document.getElementById('insight-results-body').innerHTML=selected.length?selected.map(o=>`<tr><td>${escapeHtml(o.Site||'-')}</td><td>${escapeHtml(o.Tenant||'-')}</td><td>${escapeHtml(o.APM||'-')}</td><td>${escapeHtml(o.State||'-')}</td><td>${escapeHtml(o.Region||'-')}</td><td>${escapeHtml(o.Service||'-')}</td><td>${escapeHtml(o['Detected At']||'-')}</td><td>${escapeHtml(o['Ticket Ref']||'-')}</td></tr>`).join(''):'<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text-sec)">No matching outages.</td></tr>';
+  }else{panel.style.display='none';}
+}
+function toggleTheme() {
+  const current=document.documentElement.getAttribute('data-theme'), next=current==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next); localStorage.setItem('noc_theme',next); updateThemeButton(next);
+  if(document.getElementById('view-insights').classList.contains('active')) renderInsightsAndCharts();
+}
+function initLocalMode() {
+  try{const savedUser=JSON.parse(localStorage.getItem('noc_local_user')||'null');if(savedUser&&['viewer','editor'].includes(savedUser.role))state.user=savedUser;}catch(e){}
+  const theme=localStorage.getItem('noc_theme')||'dark'; document.documentElement.setAttribute('data-theme',theme); updateThemeButton(theme);
+  try { const saved=JSON.parse(localStorage.getItem(LOCAL_DATA_KEY)||'[]'); if(Array.isArray(saved)) state.outages=saved; } catch(e) { state.outages=[]; }
+  renderAuth(); applyFilters(); startTimers();
+  document.getElementById('last-refresh').textContent=state.outages.length?'Loaded from this browser':'Waiting for CSV import';
+  if(!state.outages.length) { document.getElementById('active-tbody').innerHTML='<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-sec)">Import your current site-down CSV to populate the live NOC dashboard.</td></tr>'; }
+}
 
-  renderAuth();
-  fetchData();
-  
-  setInterval(() => {
-    fetchData();
-  }, 60000);
-})();
+// Local operator actions: edit imported fields and mark a site restored without re-importing.
+function persistLocalOutages() {
+  try { localStorage.setItem(LOCAL_DATA_KEY,JSON.stringify(state.outages)); }
+  catch(e) { showToast('Could not save changes in browser storage','error'); }
+}
+function openEditOutage(id) {
+  if(!canEditLocal()) return showToast('Editor access required','error');
+  const o=state.outages.find(x=>String(x.ID)===String(id)); if(!o) return;
+  let modal=document.getElementById('modal-edit-outage');
+  if(!modal) { modal=document.createElement('div'); modal.id='modal-edit-outage'; modal.className='modal-back'; document.body.appendChild(modal); }
+  const fields=[['Site','Site'],['Tenant','Tenant'],['APM','APM'],['State','State'],['Region','Region'],['RCA Category','Service'],['Down Time','Detected At'],['TT','Ticket Ref'],['Note','Notes']];
+  modal.innerHTML=`<div class="modal"><h2 style="margin-bottom:16px">Edit Site Outage</h2><form id="edit-outage-form"><div class="form-row">${fields.map(([label,key])=>`<div class="form-group"><label>${label}</label><input name="${key}" value="${escapeHtml(o[key]||'')}" ${key==='Site'?'required':''}></div>`).join('')}</div><div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-outage')">Cancel</button><button type="submit" class="btn btn-primary">Save Changes</button></div></form></div>`;
+  modal.classList.add('show');
+  document.getElementById('edit-outage-form').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);fields.forEach(([label,key])=>{const v=fd.get(key);o[key]=v===null?'':String(v).trim();});if(!o['Detected At'])return showToast('Down Time is required','error');calculateDynamicSeverity(o);persistLocalOutages();closeModal('modal-edit-outage');applyFilters();showToast('Outage details updated');};
+}
+function restoreOutage(id) {
+  if(!canEditLocal()) return showToast('Editor access required','error');
+  const o=state.outages.find(x=>String(x.ID)===String(id)); if(!o)return;
+  if(!confirm(`Confirm site ${o.Site} has been restored? It will be removed from the active live board.`))return;
+  state.outages=state.outages.filter(x=>String(x.ID)!==String(id));
+  let suppressed=[];try{suppressed=JSON.parse(localStorage.getItem(RESTORED_SITES_KEY)||'[]');}catch(e){}
+  const key=String(o.Site||'').trim().toLowerCase();if(key&&!suppressed.includes(key))suppressed.push(key);
+  try{localStorage.setItem(RESTORED_SITES_KEY,JSON.stringify(suppressed));}catch(e){}
+  persistLocalOutages();applyFilters();showToast(`${o.Site} marked as resolved and removed from the live board`,'success');
+}
+const _renderLiveBoardWithActions=renderLiveBoard;
+renderLiveBoard=function(){
+  _renderLiveBoardWithActions();
+  document.querySelectorAll('#active-tbody tr[data-outage-id]').forEach(tr=>{const id=tr.dataset.outageId;const cell=tr.lastElementChild;if(cell)cell.innerHTML=canEditLocal()?`<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-secondary btn-sm" onclick='openEditOutage(${JSON.stringify(id)})'>✏️ Edit</button><button class="btn btn-primary btn-sm" onclick='restoreOutage(${JSON.stringify(id)})'>✓ Resolved</button></div>`:'<span style="color:var(--text-tert);font-size:.75rem">View only</span>';});
+};
+
+// Google Sheets backend mode (GitHub Pages frontend)
+const NOC_API_URL = 'https://script.google.com/macros/s/AKfycbxx-Rf_wyWolhKST_r5lh3DyIhesO7J_Dibf7KJorrDMTn5SbfIjafciN4VyEL891Sb/exec';
+const NOC_TOKEN_KEY = 'noc_google_session_token';
+let nocRefreshTimer = null;
+async function apiPost(payload) {
+  if (!NOC_API_URL || NOC_API_URL.includes('PASTE_YOUR')) throw new Error('Configure the Google Apps Script Web App URL first.');
+  const res = await fetch(NOC_API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload) });
+  const data = await res.json(); if (!data.success) throw new Error(data.error || 'Backend request failed'); return data;
+}
+async function apiLoad(showMessage=false) {
+  const token=localStorage.getItem(NOC_TOKEN_KEY); if(!token) return;
+  const res=await fetch(NOC_API_URL+'?action=bootstrap&token='+encodeURIComponent(token)+'&t='+Date.now()).then(r=>r.json());
+  if(!res.success) { if(res.error==='Unauthorized'){logoutLocal();throw new Error('Session expired. Please sign in again.');} throw new Error(res.error||'Could not load outage data'); }
+  state.user={username:res.user.username,role:res.user.role};
+  state.outages=(res.outages||[]).map(o=>({ID:o.ID,Site:o.Site,Tenant:o.Tenant,APM:o.APM,State:o.State,Region:o.Region,Service:o['RCA Category'],'Detected At':o['Down Time'],'Ticket Ref':o.TT,Notes:o.Note,Status:o.Status||'Down'}));
+  applyFilters(); document.getElementById('last-refresh').textContent='Google Sheets · '+new Date().toLocaleTimeString();
+  if(showMessage) showToast('Dashboard synchronized with Google Sheets');
+}
+function renderAuth(){
+ const area=document.getElementById('auth-area'), imp=document.getElementById('btn-import-csv');
+ if(!state.user){area.innerHTML='<button class="btn btn-primary" onclick="openLoginModal()">Sign In</button>';if(imp)imp.style.display='none';}
+ else {const ed=state.user.role==='editor';area.innerHTML=`<span class="badge" style="margin-right:8px">${escapeHtml(state.user.username)} · ${state.user.role.toUpperCase()}</span><button class="btn btn-secondary btn-sm" onclick="logoutLocal()">Log out</button>`;if(imp)imp.style.display=ed?'inline-flex':'none';}
+ renderLiveBoard();
+}
+async function attemptLogin(){
+ const username=document.getElementById('login-email').value.trim().toLowerCase(), password=document.getElementById('login-password').value, err=document.getElementById('login-error'), btn=document.getElementById('login-submit-btn');
+ if(!username||!password){err.textContent='Enter username and password';err.style.display='block';return;}
+ btn.disabled=true;btn.textContent='Signing in…';err.style.display='none';
+ try{const r=await apiPost({action:'login',username,password});localStorage.setItem(NOC_TOKEN_KEY,r.token);state.user={username:r.username,role:r.role};closeModal('modal-login');renderAuth();await apiLoad();showToast('Signed in as '+r.role);}
+ catch(e){err.textContent=e.message;err.style.display='block';}finally{btn.disabled=false;btn.textContent='Sign In';}
+}
+function logoutLocal(){localStorage.removeItem(NOC_TOKEN_KEY);state.user=null;state.outages=[];renderAuth();applyFilters();document.getElementById('last-refresh').textContent='Signed out';}
+function canEditLocal(){return !!state.user&&state.user.role==='editor';}
+async function fetchData(){try{await apiLoad();}catch(e){showToast(e.message,'error');}}
+function refreshLocalDashboard(){fetchData();}
+async function submitCsvImport(){
+ if(!canEditLocal())return showToast('Editor access required','error');if(!state.csvRows.length)return;
+ const rows=state.csvRows.map(o=>({Site:o.Site,Tenant:o.Tenant,APM:o.APM,State:o.State,Region:o.Region,'RCA Category':o.Service,'Down Time':o['Detected At'],TT:o['Ticket Ref'],Note:o.Notes}));
+ const btn=document.getElementById('btn-import-submit');btn.disabled=true;btn.textContent='Syncing…';
+ try{const r=await apiPost({action:'import',token:localStorage.getItem(NOC_TOKEN_KEY),rows});closeModal('modal-import');await apiLoad();showToast(`Imported ${r.count} active sites; ${r.restored} restored sites kept hidden`);}
+ catch(e){showToast(e.message,'error');}finally{btn.disabled=false;btn.textContent='Load Current Down List';}
+}
+function openEditOutage(id){
+ if(!canEditLocal())return showToast('Editor access required','error');const o=state.outages.find(x=>String(x.ID)===String(id));if(!o)return;
+ let modal=document.getElementById('modal-edit-outage');if(!modal){modal=document.createElement('div');modal.id='modal-edit-outage';modal.className='modal-back';document.body.appendChild(modal);}
+ const fields=[['Site','Site'],['Tenant','Tenant'],['APM','APM'],['State','State'],['Region','Region'],['RCA Category','Service'],['Down Time','Detected At'],['TT','Ticket Ref'],['Note','Notes']];
+ modal.innerHTML=`<div class="modal"><h2 style="margin-bottom:16px">Edit Site Outage</h2><form id="edit-outage-form"><div class="form-row">${fields.map(([label,key])=>`<div class="form-group"><label>${label}</label><input name="${key}" value="${escapeHtml(o[key]||'')}" ${key==='Site'?'required':''}></div>`).join('')}</div><div class="modal-actions"><button type="button" class="btn btn-secondary" onclick="closeModal('modal-edit-outage')">Cancel</button><button type="submit" class="btn btn-primary">Save Changes</button></div></form></div>`;
+ modal.classList.add('show');document.getElementById('edit-outage-form').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target),d={ID:o.ID};fields.forEach(([label,key])=>d[label]=String(fd.get(key)||'').trim());if(!d['Down Time'])return showToast('Down Time is required','error');try{await apiPost({action:'edit',token:localStorage.getItem(NOC_TOKEN_KEY),data:d});closeModal('modal-edit-outage');await apiLoad();showToast('Outage updated and synchronized');}catch(err){showToast(err.message,'error');}};
+}
+async function restoreOutage(id){if(!canEditLocal())return showToast('Editor access required','error');const o=state.outages.find(x=>String(x.ID)===String(id));if(!o)return;if(!confirm(`Confirm site ${o.Site} has been restored? It will disappear from all dashboards.`))return;try{await apiPost({action:'resolve',token:localStorage.getItem(NOC_TOKEN_KEY),id});await apiLoad();showToast(`${o.Site} marked restored`);}catch(e){showToast(e.message,'error');}}
+function initCloudMode(){
+ const theme=localStorage.getItem('noc_theme')||'dark';document.documentElement.setAttribute('data-theme',theme);updateThemeButton(theme);
+ renderAuth();const token=localStorage.getItem(NOC_TOKEN_KEY);
+ if(token){apiLoad().catch(e=>showToast(e.message,'error'));}else{state.outages=[];applyFilters();document.getElementById('last-refresh').textContent='Please sign in to load live data';}
+ if(nocRefreshTimer)clearInterval(nocRefreshTimer);nocRefreshTimer=setInterval(()=>{if(localStorage.getItem(NOC_TOKEN_KEY))apiLoad().catch(()=>{});},45000);
+}
+initCloudMode();
+
 </script>
 </body>
 </html>
