@@ -558,7 +558,7 @@
             <div class="card"><div class="card-title">Outages by RCA Category</div><div class="chart-box"><canvas id="aService"></canvas></div></div>
             <div class="card"><div class="card-title">Outage Aging</div><div class="chart-box"><canvas id="aAge"></canvas></div></div>
           </div>
-          <div class="card region-sites-card"><div class="card-title">Top 10 Site Duration</div><div class="chart-box"><canvas id="aSites"></canvas></div></div>
+          <div class="card region-sites-card"><div class="card-title">Top 20 Site Duration</div><div class="chart-box"><canvas id="aSites"></canvas></div></div>
         </div>
       </section>
       <section class="region-panel card">
@@ -570,7 +570,7 @@
             <div class="card"><div class="card-title">Outages by RCA Category</div><div class="chart-box"><canvas id="bService"></canvas></div></div>
             <div class="card"><div class="card-title">Outage Aging</div><div class="chart-box"><canvas id="bAge"></canvas></div></div>
           </div>
-          <div class="card region-sites-card"><div class="card-title">Top 10 Site Duration</div><div class="chart-box"><canvas id="bSites"></canvas></div></div>
+          <div class="card region-sites-card"><div class="card-title">Top 20 Site Duration</div><div class="chart-box"><canvas id="bSites"></canvas></div></div>
         </div>
       </section>
     </div>
@@ -2114,7 +2114,12 @@ function selectInsightFilter(region,field,value){
 function chartCount(canvasId,type,labels,values,color,opts={}){
   if(regionCharts[canvasId])regionCharts[canvasId].destroy();const canvas=document.getElementById(canvasId);if(!canvas)return;
   const dark=document.documentElement.getAttribute('data-theme')==='dark';
-  regionCharts[canvasId]=new Chart(canvas,{type,data:{labels:labels.length?labels:['No data'],datasets:[{label:opts.label||'Outages',data:labels.length?values:[0],backgroundColor:color,borderColor:color,borderWidth:1,borderRadius:4,barThickness:opts.horizontal?14:undefined}]},plugins:[nocDataLabelsPlugin],options:{indexAxis:opts.horizontal?'y':'x',responsive:true,maintainAspectRatio:false,onClick:(event,elements,chart)=>{if(!elements.length||!opts.field)return;const i=elements[0].index;const value=chart.data.labels[i];if(value!=='No data')selectInsightFilter(opts.region,opts.field,value);},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>opts.duration?` ${formatDuration(Math.round(c.raw*60))}`:` ${c.raw} outages`}}},layout:{padding:{top:14,right:opts.horizontal?30:8}},scales:{x:{beginAtZero:true,ticks:{color:dark?'#ccc':'#555',font:{size:9},precision:0},grid:{display:!opts.horizontal}},y:{beginAtZero:true,ticks:{color:dark?'#ccc':'#555',font:{size:9},precision:0},grid:{display:opts.horizontal}}}}});
+  // Top 20 site duration severity colours: >12h red, >4h orange, <1h yellow; 1–4h remains blue.
+  const durationColour = value => value > 12 ? '#ff3b30' : value > 4 ? '#ff9500' : value < 1 ? '#ffd60a' : '#2684ff';
+  const barColour = opts.conditionalDuration
+    ? context => durationColour(Number(context.raw)||0)
+    : color;
+  regionCharts[canvasId]=new Chart(canvas,{type,data:{labels:labels.length?labels:['No data'],datasets:[{label:opts.label||'Outages',data:labels.length?values:[0],backgroundColor:barColour,borderColor:barColour,borderWidth:1,borderRadius:4,barThickness:opts.horizontal?14:undefined}]},plugins:[nocDataLabelsPlugin],options:{indexAxis:opts.horizontal?'y':'x',responsive:true,maintainAspectRatio:false,onClick:(event,elements,chart)=>{if(!elements.length||!opts.field)return;const i=elements[0].index;const value=chart.data.labels[i];if(value!=='No data')selectInsightFilter(opts.region,opts.field,value);},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>opts.duration?` ${formatDuration(Math.round(c.raw*60))}`:` ${c.raw} outages`}}},layout:{padding:{top:14,right:opts.horizontal?30:8}},scales:{x:{beginAtZero:true,ticks:{color:dark?'#ccc':'#555',font:{size:9},precision:0},grid:{display:!opts.horizontal}},y:{beginAtZero:true,ticks:{color:dark?'#ccc':'#555',font:{size:9},precision:0},grid:{display:opts.horizontal}}}}});
 }
 function renderRegion(prefix,name,items){
   document.getElementById(prefix+'-title').textContent=name;
@@ -2139,7 +2144,7 @@ function renderRegion(prefix,name,items){
   chartCount(idPrefix+'Age','bar',Object.keys(buckets),Object.values(buckets),'#a78bfa',{region:name,field:'AgeBucket'});
   const bySite={};items.forEach(o=>{const site=o.Site||'Unknown';const h=Math.max(0,(Date.now()-new Date(o['Detected At']).getTime())/3600000||0);bySite[site]=Math.max(bySite[site]||0,h);});
   const sites=Object.entries(bySite).sort((a,b)=>b[1]-a[1]).slice(0,20);
-  chartCount(idPrefix+'Sites','bar',sites.map(x=>x[0]),sites.map(x=>x[1]),'#ff9500',{horizontal:true,duration:true,label:'Duration',region:name,field:'Site'});
+  chartCount(idPrefix+'Sites','bar',sites.map(x=>x[0]),sites.map(x=>x[1]),'#ff9500',{horizontal:true,duration:true,conditionalDuration:true,label:'Duration',region:name,field:'Site'});
 }
 function renderInsightsAndCharts() {
   const base=state.filtered;
