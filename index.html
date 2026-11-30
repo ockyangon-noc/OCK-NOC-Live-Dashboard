@@ -369,6 +369,98 @@
     body.ratio-4-3 .region-sites-card .chart-box { height:clamp(430px,58vh,700px); }
     @media (max-width:900px) { body.ratio-21-9 .region-insights-grid, body.ratio-16-9 .region-insights-grid, body.ratio-16-10 .region-insights-grid { grid-template-columns:1fr; } }
 
+
+
+    /* V25 — true one-screen TV canvas in fullscreen mode */
+    html, body { min-height:100%; }
+    body.fullscreen-mode { height:100dvh; min-height:0; overflow:hidden; padding:0; }
+    body.fullscreen-mode .header,
+    body.fullscreen-mode #global-toolbar { display:none !important; }
+    body.fullscreen-mode .container {
+      height:100dvh; max-height:100dvh; width:100vw; max-width:none;
+      padding:clamp(6px,.55vw,14px); margin:0; display:flex; flex-direction:column;
+      overflow:hidden; gap:clamp(4px,.45vw,10px);
+    }
+    body.fullscreen-mode .view-tabs {
+      flex:0 0 auto; margin:0; padding:3px; gap:4px; border-radius:10px;
+      min-height:34px; font-size:clamp(.68rem,.7vw,.9rem);
+    }
+    body.fullscreen-mode .view-tabs .v-tab { padding:5px 14px; }
+    body.fullscreen-mode .view-container { min-height:0; flex:1 1 auto; overflow:hidden; }
+    body.fullscreen-mode #view-insights { height:100%; padding:0; overflow:hidden; }
+    body.fullscreen-mode .region-insights-grid {
+      height:100%; min-height:0; grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:clamp(6px,.55vw,14px); align-items:stretch;
+    }
+    body.fullscreen-mode .region-panel {
+      height:100%; min-height:0; max-height:100%; overflow:hidden;
+      padding:clamp(7px,.65vw,16px); display:flex; flex-direction:column;
+    }
+    body.fullscreen-mode .region-heading { flex:0 0 auto; padding-bottom:clamp(5px,.4vw,10px); margin-bottom:clamp(5px,.4vw,10px); }
+    body.fullscreen-mode .region-heading h2 { font-size:clamp(.9rem,1vw,1.35rem); }
+    body.fullscreen-mode .region-kpis {
+      flex:0 0 auto; margin-bottom:clamp(5px,.4vw,10px); gap:clamp(4px,.35vw,8px);
+      grid-template-columns:repeat(auto-fit,minmax(clamp(58px,5.4vw,110px),1fr));
+    }
+    body.fullscreen-mode .region-kpi { padding:clamp(4px,.4vw,9px); border-radius:8px; }
+    body.fullscreen-mode .region-kpi small { font-size:clamp(.48rem,.48vw,.72rem); }
+    body.fullscreen-mode .region-kpi strong { font-size:clamp(.78rem,.82vw,1.1rem); margin-top:1px; }
+    body.fullscreen-mode .region-chart-grid {
+      flex:1 1 auto; min-height:0; height:auto;
+      grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr); gap:clamp(5px,.4vw,10px);
+    }
+    body.fullscreen-mode .region-left-charts {
+      min-height:0; display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); gap:clamp(5px,.4vw,10px);
+    }
+    body.fullscreen-mode .region-chart-grid .card {
+      min-height:0; height:100%; overflow:hidden; padding:clamp(5px,.42vw,10px);
+      display:flex; flex-direction:column;
+    }
+    body.fullscreen-mode .region-chart-grid .card-title {
+      flex:0 0 auto; font-size:clamp(.58rem,.62vw,.88rem); margin-bottom:3px; line-height:1.15;
+    }
+    body.fullscreen-mode .region-left-charts .chart-box,
+    body.fullscreen-mode .region-sites-card .chart-box {
+      flex:1 1 auto; min-height:0; height:auto !important; position:relative;
+    }
+    body.fullscreen-mode .region-chart-grid canvas { width:100% !important; height:100% !important; }
+    body.fullscreen-mode #insight-results { display:none !important; }
+    body.fullscreen-mode #view-live { overflow:auto; }
+    body.fullscreen-mode #view-live .kpi-grid { position:static !important; margin:0 0 8px !important; }
+    body.fullscreen-mode #view-live .table-wrap { max-height:calc(100dvh - 145px); overflow:auto; }
+    body.fullscreen-mode .tv-exit-fullscreen { top:6px; right:8px; }
+
+    /* Landscape aspect ratios: keep both regions side-by-side and scale chart density to height. */
+    @media (orientation:landscape) {
+      body.fullscreen-mode .region-insights-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    }
+    body.fullscreen-mode.ratio-21-9 .region-chart-grid { grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr); }
+    body.fullscreen-mode.ratio-16-9 .region-chart-grid,
+    body.fullscreen-mode.ratio-16-10 .region-chart-grid { grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr); }
+    body.fullscreen-mode.ratio-4-3 .region-insights-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+    body.fullscreen-mode.ratio-4-3 .region-chart-grid { grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); }
+
+    /* Portrait devices cannot show two full regional panels legibly in one screen. */
+    @media (orientation:portrait) {
+      body.fullscreen-mode { overflow:auto; height:auto; min-height:100dvh; }
+      body.fullscreen-mode .container { height:auto; min-height:100dvh; overflow:visible; }
+      body.fullscreen-mode .view-container { overflow:visible; }
+      body.fullscreen-mode #view-insights { height:auto; overflow:visible; }
+      body.fullscreen-mode .region-insights-grid { height:auto; grid-template-columns:1fr !important; }
+      body.fullscreen-mode .region-panel { height:auto; min-height:0; overflow:visible; }
+      body.fullscreen-mode .region-chart-grid { grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); }
+      body.fullscreen-mode .region-left-charts { display:flex; }
+      body.fullscreen-mode .region-left-charts .chart-box { height:clamp(120px,18vh,190px) !important; }
+      body.fullscreen-mode .region-sites-card .chart-box { height:clamp(390px,55vh,540px) !important; }
+    }
+    @media (max-height:620px) and (orientation:landscape) {
+      body.fullscreen-mode .region-heading { padding-bottom:3px; margin-bottom:3px; }
+      body.fullscreen-mode .region-kpis { margin-bottom:3px; }
+      body.fullscreen-mode .region-panel { padding:5px; }
+      body.fullscreen-mode .region-chart-grid .card { padding:4px; }
+      body.fullscreen-mode .region-chart-grid .card-title { font-size:.56rem; }
+    }
+
   </style>
 </head>
 <body>
@@ -614,7 +706,7 @@ function toggleFullscreen() {
     const control = document.getElementById('tv-exit-fullscreen');
     if (control) control.classList.remove('visible');
   }
-  requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  requestAnimationFrame(() => { applyTvRatio(document.getElementById('tv-ratio-select')?.value || 'auto'); window.dispatchEvent(new Event('resize')); });
 }
 
 document.addEventListener('keydown', (e) => {
@@ -2180,7 +2272,7 @@ function applyTvRatio(value) {
   let applied = chosen;
   if (chosen === 'auto') {
     const ratio = window.innerWidth / Math.max(window.innerHeight, 1);
-    applied = ratio >= 2.15 ? '21-9' : ratio >= 1.52 ? '16-9' : ratio >= 1.25 ? '4-3' : '16-10';
+    applied = ratio >= 2.20 ? '21-9' : ratio >= 1.58 ? '16-9' : ratio >= 1.30 ? '4-3' : '16-10';
   }
   if (applied !== 'auto') document.body.classList.add('ratio-' + applied);
   const picker = document.getElementById('tv-ratio-select');
@@ -2210,7 +2302,7 @@ document.addEventListener('fullscreenchange', () => {
     if (btn) btn.textContent = '⛶ Fullscreen';
     const control = document.getElementById('tv-exit-fullscreen');
     if (control) control.classList.remove('visible');
-    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    requestAnimationFrame(() => { applyTvRatio(document.getElementById('tv-ratio-select')?.value || 'auto'); window.dispatchEvent(new Event('resize')); });
   }
 });
 ['pointermove','mousemove','touchstart'].forEach(evt => document.addEventListener(evt, showTvExitControl, {passive:true}));
