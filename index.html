@@ -38,6 +38,24 @@
     body.fullscreen-mode .toolbar { display:none !important; }
     body.fullscreen-mode { cursor: default; }
     body.fullscreen-mode .container { width:100%; max-width:none; padding-left:clamp(10px,1vw,28px); padding-right:clamp(10px,1vw,28px); }
+    .last-refresh-fullscreen {
+      display:none;
+      position:fixed;
+      top:14px;
+      left:50%;
+      transform:translateX(-50%);
+      z-index:10000;
+      padding:8px 12px;
+      border:1px solid var(--border, rgba(128,128,128,.25));
+      border-radius:10px;
+      background:var(--card, rgba(20,20,20,.88));
+      color:var(--text, #fff);
+      font-size:clamp(11px,.85vw,14px);
+      font-weight:600;
+      box-shadow:0 4px 18px rgba(0,0,0,.16);
+      pointer-events:none;
+    }
+    body.fullscreen-mode .last-refresh-fullscreen { display:block; }
     .tv-exit-fullscreen { position:fixed; top:12px; right:14px; z-index:9999; opacity:0; pointer-events:none; transform:translateY(-8px); transition:opacity .2s,transform .2s; }
     .tv-exit-fullscreen.visible { opacity:1; pointer-events:auto; transform:translateY(0); }
     .ratio-picker { display:flex; align-items:center; gap:6px; font-size:.75rem; color:var(--text-sec); white-space:nowrap; }
@@ -489,6 +507,8 @@
   </div>
 </div>
 
+<div id="last-refresh-fullscreen" class="last-refresh-fullscreen" aria-live="polite">—</div>
+
 <button type="button" class="btn btn-secondary tv-exit-fullscreen" id="tv-exit-fullscreen" onclick="toggleFullscreen()">⛶ Exit Fullscreen</button>
 
 <div class="container">
@@ -622,7 +642,7 @@
       <label>Password</label>
       <input type="password" id="login-password" placeholder="Enter password" autocomplete="current-password">
     </div>
-    <div style="font-size:.72rem;color:var(--text-tert);margin-top:8px">Contact Admin for Login:</div>
+    <div style="font-size:.72rem;color:var(--text-tert);margin-top:8px">Contact Admin to Login</div>
     <div class="error-msg" id="login-error"></div>
     <div class="modal-actions" style="flex-direction:column; gap:8px; margin-top:20px;">
       <button class="btn btn-primary" style="width:100%; justify-content:center;" id="login-submit-btn" onclick="attemptLogin()">Sign In</button>
@@ -854,7 +874,7 @@ function fetchData() {
     .then(res => {
       if (res.success) {
         state.outages = res.data.map(o => calculateDynamicSeverity(o));
-        document.getElementById('last-refresh').textContent = 'Updated ' + new Date().toLocaleTimeString();
+        setLastUpdatedLabel('Last Updated · '+updatedLabel);
         applyFilters();
       }
     }).catch(e => console.error(e));
@@ -2182,7 +2202,7 @@ function initLocalMode() {
   const theme=localStorage.getItem('noc_theme')||'dark'; document.documentElement.setAttribute('data-theme',theme); updateThemeButton(theme);
   try { const saved=JSON.parse(localStorage.getItem(LOCAL_DATA_KEY)||'[]'); if(Array.isArray(saved)) state.outages=saved; } catch(e) { state.outages=[]; }
   renderAuth(); applyFilters(); startTimers();
-  document.getElementById('last-refresh').textContent=state.outages.length?'Loaded from this browser':'Waiting for CSV import';
+  setLastUpdatedLabel('Last Updated · '+updatedLabel);
   if(!state.outages.length) { document.getElementById('active-tbody').innerHTML='<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-sec)">Import your current site-down CSV to populate the live NOC dashboard.</td></tr>'; }
 }
 
@@ -2218,7 +2238,7 @@ renderLiveBoard=function(){
 };
 
 // Google Sheets backend mode (GitHub Pages frontend)
-const NOC_API_URL = 'https://script.google.com/macros/s/AKfycbxx-Rf_wyWolhKST_r5lh3DyIhesO7J_Dibf7KJorrDMTn5SbfIjafciN4VyEL891Sb/exec';
+const NOC_API_URL = 'https://script.google.com/macros/s/AKfycbzshCQAhfNXP4wZk-r94iPAolcu2Ja6OorTo0K1VFrG1laIBESbOQZzy_0eGwG78Nud/exec';
 const NOC_TOKEN_KEY = 'noc_google_session_token';
 let nocRefreshTimer = null;
 async function apiPost(payload) {
@@ -2232,8 +2252,19 @@ async function apiLoad(showMessage=false) {
   if(!res.success) { if(res.error==='Unauthorized'){logoutLocal();throw new Error('Session expired. Please sign in again.');} throw new Error(res.error||'Could not load outage data'); }
   state.user={username:res.user.username,role:res.user.role};
   state.outages=(res.outages||[]).map(o=>({ID:o.ID,Site:o.Site,Tenant:o.Tenant,APM:o.APM,State:o.State,Region:o.Region,Service:o['RCA Category'],'Detected At':o['Down Time'],'Ticket Ref':o.TT,Notes:o.Note,Status:o.Status||'Down'}));
-  applyFilters(); document.getElementById('last-refresh').textContent='Google Sheets · '+new Date().toLocaleTimeString();
+  applyFilters();
+   const sheetUpdated = res.spreadsheetLastUpdated || res.serverTime;
+   const updatedLabel = sheetUpdated
+     ? new Date(sheetUpdated).toLocaleString([], {year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+     : 'Unavailable';
+   setLastUpdatedLabel('Last Updated · '+updatedLabel);
   if(showMessage) showToast('Dashboard synchronized with Google Sheets');
+}
+function setLastUpdatedLabel(value) {
+  const normal = document.getElementById('last-refresh');
+  const fullscreen = document.getElementById('last-refresh-fullscreen');
+  if (normal) normal.textContent = value;
+  if (fullscreen) fullscreen.textContent = value;
 }
 function renderAuth(){
  const area=document.getElementById('auth-area'), imp=document.getElementById('btn-import-csv');
@@ -2248,7 +2279,7 @@ async function attemptLogin(){
  try{const r=await apiPost({action:'login',username,password});localStorage.setItem(NOC_TOKEN_KEY,r.token);state.user={username:r.username,role:r.role};closeModal('modal-login');renderAuth();await apiLoad();showToast('Signed in as '+r.role);}
  catch(e){err.textContent=e.message;err.style.display='block';}finally{btn.disabled=false;btn.textContent='Sign In';}
 }
-function logoutLocal(){localStorage.removeItem(NOC_TOKEN_KEY);state.user=null;state.outages=[];renderAuth();applyFilters();document.getElementById('last-refresh').textContent='Signed out';}
+function logoutLocal(){localStorage.removeItem(NOC_TOKEN_KEY);state.user=null;state.outages=[];renderAuth();applyFilters();setLastUpdatedLabel('Last Updated · '+updatedLabel);}
 function canEditLocal(){return !!state.user&&state.user.role==='editor';}
 async function fetchData(){try{await apiLoad();}catch(e){showToast(e.message,'error');}}
 function refreshLocalDashboard(){fetchData();}
@@ -2319,7 +2350,7 @@ window.addEventListener('resize', () => {
 function initCloudMode(){
  const theme=localStorage.getItem('noc_theme')||'dark';document.documentElement.setAttribute('data-theme',theme);updateThemeButton(theme);
  renderAuth();const token=localStorage.getItem(NOC_TOKEN_KEY);
- if(token){apiLoad().catch(e=>showToast(e.message,'error'));}else{state.outages=[];applyFilters();document.getElementById('last-refresh').textContent='Please sign in to load live data';}
+ if(token){apiLoad().catch(e=>showToast(e.message,'error'));}else{state.outages=[];applyFilters();setLastUpdatedLabel('Last Updated · '+updatedLabel);}
  if(nocRefreshTimer)clearInterval(nocRefreshTimer);nocRefreshTimer=setInterval(()=>{if(localStorage.getItem(NOC_TOKEN_KEY))apiLoad().catch(()=>{});},45000);
 }
 const ratioPicker = document.getElementById('tv-ratio-select');
